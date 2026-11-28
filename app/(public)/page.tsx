@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Button, Icon } from '@ds';
 import { CompanyGrid } from '@/components/company/CompanyGrid';
-import { partnerLogos } from '@/data/mock';
+import { partnerLogos } from '@/data/fixtures/landing';
 import { getSession } from '@/lib/session';
 import { getCompanies, getFollowingIds } from '@/lib/services/companies';
 
@@ -24,7 +24,7 @@ export default async function Home() {
 
   return (
     <div className="mx-auto flex w-full max-w-site flex-col gap-14 pt-6 pb-16">
-      <section className="mx-[15px] grid min-h-[330px] items-center gap-8 rounded-[14px] bg-surface-inverse px-7 py-10 md:mx-8 md:grid-cols-[1.45fr_1fr] md:px-12">
+      <section className="mx-[15px] grid min-h-[330px] items-center gap-8 overflow-hidden rounded-[14px] bg-surface-inverse px-7 py-10 md:mx-8 md:grid-cols-[1.45fr_1fr] md:px-12">
         <div className="flex flex-col gap-6">
           <h1 className="m-0 font-heading text-[35px] leading-[1.15] font-[700] text-white md:text-[50px] md:leading-[56px] md:[letter-spacing:-2.75px]">
             Conecta con las empresas <span className="text-link-on-inverse">que construyen tu futuro.</span>

@@ -1,0 +1,432 @@
+[
+ {
+  "path": "/",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/companies",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/companies/datalia",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/ayuda",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/contact",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/privacy",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/terms",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/companies/metrovia",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/login",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/signup",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/forgot-password",
+  "session": "none",
+  "expect": "ok"
+ },
+ {
+  "path": "/programas",
+  "session": "none",
+  "expect": "redirect"
+ },
+ {
+  "path": "/talent/dashboard",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/profile",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/profile/edit",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/community",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/community/datalia-limpieza-de-datos",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/messages",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/messages/thr-datalia-challenge",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/courses",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/courses/sql-para-analisis-de-datos",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/courses/sql-para-analisis-de-datos/aula",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/challenges",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/challenges/rutas-de-flota-urbana",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/challenges/rutas-de-flota-urbana/submit",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/miniprojects",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/miniprojects/limpieza-de-datos-de-viajes",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/opportunities",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/opportunities/analista-datos-movilidad",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/opportunities/analista-datos-movilidad/apply",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/surveys",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/surveys/primer-paso-profesional",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/credentials",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/companies",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/settings",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/onboarding",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/dashboard",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/profile",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/profile/edit",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/community",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/community/datalia-limpieza-de-datos",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/messages",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/messages/thr-datalia-challenge",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/courses",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/courses/sql-para-analisis-de-datos",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/courses/sql-para-analisis-de-datos/aula",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/challenges",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/challenges/rutas-de-flota-urbana",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/challenges/rutas-de-flota-urbana/submit",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/miniprojects",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/miniprojects/limpieza-de-datos-de-viajes",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/opportunities",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/opportunities/analista-datos-movilidad",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/opportunities/analista-datos-movilidad/apply",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/surveys",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/surveys/primer-paso-profesional",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/credentials",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/companies",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/settings",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/onboarding",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/u/lucia-martin",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/u/ana-ruiz",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/dashboard",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/users",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/users/usr-marcos-gil",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/companies",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/claims",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/community",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/courses",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/challenges",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/opportunities",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/reports",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/reviews",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/admin/surveys",
+  "session": "lucia",
+  "expect": "ok"
+ },
+ {
+  "path": "/company/dashboard",
+  "session": "elena",
+  "expect": "ok"
+ },
+ {
+  "path": "/company/profile",
+  "session": "elena",
+  "expect": "ok"
+ },
+ {
+  "path": "/company/courses",
+  "session": "elena",
+  "expect": "ok"
+ },
+ {
+  "path": "/company/challenges",
+  "session": "elena",
+  "expect": "ok"
+ },
+ {
+  "path": "/company/opportunities",
+  "session": "elena",
+  "expect": "ok"
+ },
+ {
+  "path": "/company/surveys",
+  "session": "elena",
+  "expect": "ok"
+ },
+ {
+  "path": "/company/talent",
+  "session": "elena",
+  "expect": "ok"
+ },
+ {
+  "path": "/company/analytics",
+  "session": "elena",
+  "expect": "ok"
+ },
+ {
+  "path": "/company/ambassadors",
+  "session": "elena",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/no-existe",
+  "session": "lucia",
+  "expect": "404"
+ },
+ {
+  "path": "/admin/dashboard",
+  "session": "marcos",
+  "expect": "ok"
+ },
+ {
+  "path": "/talent/dashboard",
+  "session": "elena",
+  "expect": "ok"
+ }
+]

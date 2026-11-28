@@ -86,7 +86,7 @@ themes before saying it is done.
   (`bg-surface-card`, `text-fg-body`, `border-line-control`, `rounded-card`, `shadow-card`, `text-h1`, `font-heading`);
   ver tabla en `README.md`. No uses la paleta por defecto de Tailwind ni valores arbitrarios de color (`bg-[#123456]`).
 - Los componentes de `@ds` son de cliente. En páginas de servidor no pases `onClick`: usa `NavButton` o haz la página de cliente.
-- Datos en `data/mock.ts`. Páginas solo con estructura y estilo; nada de lógica de negocio.
+- Datos en `data/fixtures/`. Páginas solo con estructura y estilo; nada de lógica de negocio.
 - `design-system/` se edita solo con autorización del usuario (D1, 2026-11-05). Cada cambio va a `docs/correcciones-visuales/DS_CAMBIOS.md`. Si falta un componente o token, avísale al usuario para agregarlo al design system.
 
 ## Arquitectura, plan y documentación del frontend

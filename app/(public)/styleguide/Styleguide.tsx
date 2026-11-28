@@ -5,7 +5,7 @@ import {
   Alert, Avatar, Badge, Button, Card, Checkbox, EmptyState, FeatureCard, IconButton, Input, Pagination,
   SectionLabel, Skeleton, Stat, Switch, Table, Tabs, Tag, Textarea, Toast, Tooltip,
 } from '@ds';
-import { homeStats, retos } from '@/data/mock';
+import { homeStats, retos } from '@/data/fixtures/landing';
 
 const swatches = [
   ['bg-surface-page', 'surface-page'], ['bg-surface-card', 'surface-card'], ['bg-surface-sunken', 'surface-sunken'],
