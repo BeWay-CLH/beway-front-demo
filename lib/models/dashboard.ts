@@ -1,50 +1,44 @@
-/* View Models del dashboard Talent (D-01, E-09). Cuando exista BE-021, un adapter traduce su respuesta a estos tipos (ARCHITECTURE §4). */
+/* View Models del panel Talent (fichas 21-22) y de la actividad del perfil (ficha 23). Cuando exista BE-021, un adapter
+   traduce su respuesta a estos tipos (ARCHITECTURE §4). */
 
+import type { ChallengeVM } from './challenge';
 import type { CompanyCardVM } from './company';
-import type { CourseSummaryVM } from './course';
-import type { CompletionItem, ProfileCompletionVM, ProfileVisibility } from './profile';
+import type { CredentialVM } from './course';
+import type { OpportunityCardVM } from './opportunity';
 import type { SurveySummaryVM } from './survey';
 
-/* Un apartado del perfil, listo o pendiente. Los cinco cuentan para el porcentaje (`completionOf`). */
-export type CompletionStepVM = {
-  item: CompletionItem;
-  done: boolean;
-  /* Nombre corto del apartado: "formación". */
-  label: string;
-  /* Lo que falta, como acción: "Añade tu formación". */
-  title: string;
-  description: string;
-  /* Destino del botón de la fila. */
-  href: string;
-};
+/* El bloque navy "Próximo paso" sale del estado real: un curso con progreso del servidor o el siguiente apartado del perfil. */
+export type NextStepVM =
+  | { kind: 'course'; title: string; company: string; done: number; total: number; percent: number; href: string; cta: string }
+  | { kind: 'profile'; title: string; description: string; percent: number; href: string; cta: string };
 
-/* El único botón `primary` de la pantalla. Sin paso siguiente, no hay primary. */
-export type NextStepVM = { label: string; href: string };
+/* Una fila de "Tu semana": un plazo real (encuesta que cierra o curso que empieza). `date` en AAAA-MM-DD para ordenar. */
+export type WeekItemVM = { id: string; title: string; when: string; href: string; date: string; surveyId?: string };
 
 export type SuggestedCompanyVM = Pick<CompanyCardVM, 'id' | 'slug' | 'name' | 'category' | 'logo'>;
 
-/* Lo que pinta una fila del inicio (E-09). */
+/* Lo que pinta una fila de "Tu voz también cuenta". */
 export type DashboardSurveyVM = Pick<SurveySummaryVM, 'id' | 'slug' | 'title' | 'publisher' | 'estimatedMinutes' | 'closesAt' | 'participation'>;
-export type DashboardCourseVM = Pick<CourseSummaryVM, 'id' | 'slug' | 'title' | 'provider' | 'format' | 'durationLabel' | 'startsAt' | 'grantsCredential'>;
+
+/* Una cifra de "Mi actividad en BEWAY" (ficha 23): siempre un recuento real. */
+export type ActivityRowVM = { label: string; value: number };
+
+/* Evento de ejemplo (ficha 22). Sin enlace: no hay página de evento todavía. */
+export type EventVM = { id: string; title: string; date: string; place: string };
 
 export type TalentDashboardVM = {
   greetingName: string;
-  username: string;
-  visibility: ProfileVisibility;
-  completion: ProfileCompletionVM;
-  /* Los cinco apartados, en el orden del porcentaje. */
-  steps: CompletionStepVM[];
-  nextStep?: NextStepVM;
-  /* Ningún apartado hecho: el siguiente paso es el onboarding (OI-021). */
-  isNew: boolean;
+  completionPercent: number;
+  nextStep: NextStepVM;
+  week: WeekItemVM[];
+  /* Empresas publicadas de las categorías que le interesan, en orden del catálogo. Sin puntuación. */
   interests: string[];
-  /* Empresas publicadas de las categorías que le interesan, en orden del catálogo. Sin puntuación ni orden por
-     "afinidad": coincide la categoría o no (decisión 11 del brief). */
   interestCompanies: SuggestedCompanyVM[];
-  /* Ids que ya sigue según el servidor; el navegador aplica encima los cambios simulados de la sesión (C-05). */
+  /* Ids que ya sigue según el servidor; el navegador aplica encima los cambios simulados (C-05). */
   followedIds: string[];
-  /* Abiertas, para esta persona y sin completar, las que cierran antes primero. El navegador quita las enviadas en la sesión. */
+  opportunities: OpportunityCardVM[];
+  challenges: ChallengeVM[];
+  credentials: CredentialVM[];
+  /* Abiertas, para esta persona y sin completar, las que cierran antes primero. El navegador quita las enviadas. */
   surveys: DashboardSurveyVM[];
-  /* Cursos abiertos, los que empiezan antes primero. */
-  courses: DashboardCourseVM[];
 };

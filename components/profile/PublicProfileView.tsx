@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { Alert, Avatar, Icon, Tag } from '@ds';
 import { NavButton } from '@/components/NavButton';
 import { FormSection } from '@/components/forms/FormSection';
-import { formatPeriod } from '@/lib/format';
-import type { EducationVM, ExperienceVM, ProfileCardVM, ProfileVisibility } from '@/lib/models/profile';
+import { ProfileEntry } from '@/components/profile/ProfileEntry';
+import type { ProfileCardVM, ProfileVisibility } from '@/lib/models/profile';
 
 /* Perfil de una persona. Las secciones vacías no aparecen para visitantes; el propio titular ve una invitación.
    `following` (empresas que sigue) solo lo recibe el titular: nadie más ve esa lista. */
@@ -65,7 +65,7 @@ export function PublicProfileView({
         {showEmpty(profile.experience.length === 0) ? (
           <FormSection title="Experiencia">
             {profile.experience.length > 0 ? (
-              <ul className="flex flex-col">{profile.experience.map((e) => <Entry key={e.id} item={e} />)}</ul>
+              <ul className="flex flex-col">{profile.experience.map((e) => <ProfileEntry key={e.id} item={e} />)}</ul>
             ) : (
               <NavButton href="/talent/profile/edit" variant="ghost" icon="plus" className="-ml-4 self-start">
                 Añade tu primera experiencia
@@ -77,7 +77,7 @@ export function PublicProfileView({
         {showEmpty(profile.education.length === 0) ? (
           <FormSection title="Formación">
             {profile.education.length > 0 ? (
-              <ul className="flex flex-col">{profile.education.map((e) => <Entry key={e.id} item={e} />)}</ul>
+              <ul className="flex flex-col">{profile.education.map((e) => <ProfileEntry key={e.id} item={e} />)}</ul>
             ) : (
               <NavButton href="/talent/profile/edit" variant="ghost" icon="plus" className="-ml-4 self-start">
                 Añade tu formación
@@ -119,19 +119,5 @@ export function PublicProfileView({
         ) : null}
       </div>
     </div>
-  );
-}
-
-function Entry({ item }: { item: ExperienceVM | EducationVM }) {
-  const detail = 'role' in item ? item.organization : item.institution;
-  const title = 'role' in item ? item.role : item.title;
-  return (
-    <li className="flex flex-col gap-1 border-t border-line-subtle py-4 first:border-t-0 first:pt-0 md:flex-row md:items-baseline md:justify-between md:gap-6">
-      <div className="flex flex-col gap-1">
-        <span className="font-semibold text-fg-heading">{title}</span>
-        <span className="text-sm text-fg-muted">{detail}</span>
-      </div>
-      <span className="text-sm tabular-nums text-fg-muted">{formatPeriod(item.start, item.end)}</span>
-    </li>
   );
 }

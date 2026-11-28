@@ -3,6 +3,7 @@
    Mismo resolver que lib/services/challenges.test.ts: traduce el alias "@/" y los imports sin extensión de Next. */
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
+import type { SurveyQuestionVM } from './survey';
 
 const root = new URL('../../', import.meta.url).href;
 const resolver = `
@@ -57,6 +58,24 @@ const oneOption = {
   ],
 };
 assert.ok(keys(survey.surveyErrors(oneOption)).includes('q'), 'una opción sola es error');
+assert.ok(keys(survey.surveyErrors({ ...validSurvey(), estimatedMinutes: 0 })).includes('minutes'), 'cero minutos es error');
+const withQuestion = (q: SurveyQuestionVM) => ({ ...validSurvey(), sections: [{ id: 'sec', title: 'Sección', questions: [q] }] });
+const textQuestion = { id: 'q', type: 'short-text' as const, prompt: 'Texto', required: true, maxLength: 0 };
+assert.ok(keys(survey.surveyErrors(withQuestion(textQuestion))).includes('q'), 'longitud máxima 0 es error');
+const multiQuestion = {
+  id: 'q',
+  type: 'multiple' as const,
+  prompt: 'Varias',
+  required: true,
+  max: 0,
+  options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }],
+};
+assert.ok(keys(survey.surveyErrors(withQuestion(multiQuestion))).includes('q'), 'máximo de opciones 0 es error');
+assert.deepEqual(
+  keys(survey.surveyErrors(withQuestion({ ...multiQuestion, max: undefined }))),
+  [],
+  'máximo de opciones vacío es sin límite',
+);
 
 const validCourse = () => ({
   ...course.emptyCourse('clh'),
