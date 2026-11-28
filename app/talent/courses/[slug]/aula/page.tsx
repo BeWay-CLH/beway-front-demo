@@ -10,6 +10,8 @@ import { getCourseBySlug } from '@/lib/services/courses';
 import { getCourseCredential } from '@/lib/services/credentials';
 import { getClassroom } from '@/lib/services/lessons';
 
+type Props = { params: Promise<{ slug: string }> };
+
 export const metadata: Metadata = { title: 'Aula · BeWay', robots: { index: false } };
 
 type Search = Record<string, string | string[] | undefined>;
