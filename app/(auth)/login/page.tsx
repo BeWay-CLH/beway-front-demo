@@ -55,7 +55,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </h2>
         <p className="text-sm text-fg-muted">
           Solo para la demo: entran sin contraseña. Lucía tiene el espacio Talent y Admin CLH. Marcos solo tiene Talent, y su
-          perfil es privado.
+          perfil es privado. Elena representa a Datalia y solo tiene el espacio Empresa.
         </p>
         <div className="flex flex-col gap-3">
           <form action={signInAs}>
@@ -70,6 +70,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <input type="hidden" name="next" value={to} />
             <Button type="submit" variant="secondary" fullWidth>
               Entrar como Marcos Gil
+            </Button>
+          </form>
+          <form action={signInAs}>
+            <input type="hidden" name="account" value="elena" />
+            <input type="hidden" name="next" value={to.startsWith('/company') ? to : '/company/dashboard'} />
+            <Button type="submit" variant="secondary" fullWidth>
+              Entrar como Elena Ruiz (Datalia)
             </Button>
           </form>
         </div>

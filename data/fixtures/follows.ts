@@ -3,4 +3,5 @@
 export const followsByUser: Record<string, string[]> = {
   'usr-lucia-martin': ['cmp-metrovia', 'cmp-datalia', 'cmp-clh'],
   'usr-marcos-gil': [],
+  'usr-ana-ruiz': ['cmp-datalia'],
 };
