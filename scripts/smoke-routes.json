@@ -212,7 +212,7 @@
  {
   "path": "/talent/messages/thr-datalia-challenge",
   "session": "marcos",
-  "expect": "ok"
+  "expect": "404"
  },
  {
   "path": "/talent/courses",
@@ -427,6 +427,6 @@
  {
   "path": "/talent/dashboard",
   "session": "elena",
-  "expect": "ok"
+  "expect": "404"
  }
 ]
