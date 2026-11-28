@@ -22,6 +22,9 @@ G  Oportunidades, retos, Company Portal, comunidad, mensajería (al final)
 
 **Orden acordado:** A → B → C → D → E → F → G (DEC-014). B y C no dependen entre sí y pueden solaparse.
 
+**Estado a 2026-11-28:** A–G construidos en demo (fases 03–07 de la corrección visual incluidas); el Company Portal (G-05) está en curso.
+Lo que viene es la integración con el backend: [BACKEND_INTEGRATION_PLAN.md](BACKEND_INTEGRATION_PLAN.md).
+
 ## Prioridades
 
 | Prioridad | Bloques | Motivo |
@@ -30,7 +33,7 @@ G  Oportunidades, retos, Company Portal, comunidad, mensajería (al final)
 | P1 | B, C, E | Alta, perfil y empresas son el núcleo; E es prioridad de negocio alta |
 | P2 | D, F (F-01…F-04) | Componen o gestionan lo anterior |
 | P3 | F-05, F-06 | Gestión CLH de encuestas y cursos, tras sus modelos |
-| P4 | G | Explícitamente posterior |
+| P4 | G | Explícitamente posterior; construido en demo el 2026-11-28 (Company Portal en curso) |
 
 ---
 
@@ -173,24 +176,46 @@ Criterios:
 
 ## F · Admin CLH mínimo
 
+**Estado (2026-11-28): hecho en modo demo.** F-01…F-06 construidos; todas las escrituras son simulaciones (DEC-006). Atajo conocido:
+`lib/services/editorial.ts` lee las fichas del fixture porque `services/companies.ts` solo expone las publicadas, y Admin necesita
+borradores y archivadas (se sustituye al llegar BE-016). Pendiente: pasar a `live` los ítems de `adminNav` (Empresas, Revisiones,
+Encuestas, Cursos). Pendiente de backend: BE-003, BE-016, BE-017, BE-018, BE-019, BE-061, BE-062.
+
 | ID | Ticket | Depende | BE |
 |---|---|---|---|
-| F-01 | Dashboard con conteos del fixture y accesos a lo construido | Shell hecho; completar tras F-02 | BE-003 |
-| F-02 | `/admin/companies`: `Table` con estado editorial, búsqueda, filtros, vacío | C-01 | BE-016 |
-| F-03 | `/admin/companies/[id]/edit`: editor por módulos, borrador, vista previa, enviar a revisión (simulado) | F-02 | BE-016 |
-| F-04 | `/admin/reviews`: cola con aprobar / pedir cambios (simulado) | F-03 | BE-017 |
-| F-05 | `/admin/surveys`: listado + editor de encuesta. El editor es un componente de dominio que reutilizará el Company Portal (DEC-016) | E-01 | BE-018 |
-| F-06 | `/admin/courses`: listado + editor de curso | E-04 | BE-019 |
+| F-01 | Dashboard con conteos del fixture y accesos a lo construido | Shell hecho; completar tras F-02 | BE-003 · Hecho |
+| F-02 | `/admin/companies`: `Table` con estado editorial, búsqueda, filtros, vacío | C-01 | BE-016 · Hecho |
+| F-03 | `/admin/companies/[id]/edit`: editor por módulos, borrador, vista previa, enviar a revisión (simulado) | F-02 | BE-016 · Hecho |
+| F-04 | `/admin/reviews`: cola con aprobar / pedir cambios (simulado) | F-03 | BE-017 · Hecho |
+| F-05 | `/admin/surveys`: listado + editor de encuesta. El editor es un componente de dominio que reutilizará el Company Portal (DEC-016) | E-01 | BE-018, BE-061 · Hecho |
+| F-06 | `/admin/courses`: listado + editor de curso | E-04 | BE-019, BE-062 · Hecho |
 
 Criterios: `Table` en escritorio y lista de `Card` en móvil; confirmación con `Dialog` antes de acciones de estado;
 publicar nunca dice "Publicado": dice "Simulación"; nada de datos de auditoría en rutas públicas.
 
 ---
 
-## G · Posterior
+## G · Oportunidades, retos, comunidad, mensajería, Admin G y Company Portal
 
-Oportunidades, retos y envío de propuestas, Company Portal (`/company/*`), comunidad, mensajería (la última).
-Solo documentación hasta que se prioricen. No crear archivos.
+**Estado (2026-11-28): hecho en modo demo, salvo el Company Portal, que se está construyendo ahora.** Fixtures `TODO(seed)`, escrituras
+simuladas (DEC-006). Pantallas por bloque en [ROUTES.md](ROUTES.md); operaciones BE-030…BE-067 en [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md).
+
+| ID | Ticket | Depende | BE | Estado |
+|---|---|---|---|---|
+| G-01 | Challenges y miniproyectos: catálogos, detalle, propuesta con borrador y "Simular entrega" (fichas 16-20) | C-01 | BE-030…BE-033 | Hecho (demo) |
+| G-02 | Oportunidades: catálogo con guardadas, detalle y candidatura en tres pasos (fichas 27-30 y 39) | C-01, B-05 | BE-035…BE-039, BE-057 | Hecho (demo) |
+| G-03 | Comunidad (lista, hilo, responder, denunciar) y mensajería (bandeja, conversación, enviar) | C-01 | BE-051…BE-055, BE-074 | Hecho (demo) |
+| G-04 | Admin G: usuarios, moderación de retos y oportunidades, cola de denuncias, reclamaciones, reportes y auditoría de ficha | F-02, G-01…G-03 | BE-063…BE-067 | Hecho (demo) |
+| G-05 | Company Portal (`/company/*`, cuenta demo Elena): reutiliza los editores de ficha, encuestas y cursos con `scope: company` | F-03, F-05, F-06, G-04 | BE-068…BE-073 | **En curso** |
+
+Criterios y desviaciones:
+- **G-03** se construyó antes que el resto de G porque comparte fixtures de personas; los mensajes de cada persona están aislados (DEC-067).
+- **G-04:** moderación independiente de la publicación (DEC-075); cuentas sin datos de contacto (DEC-074); denuncias anónimas para quien modera (DEC-076).
+  **Pendiente**: ocultar aún no retira el contenido de los catálogos públicos (BE-064, BE-065).
+- **G-05:** `app/company/` todavía no existe. Los editores ya aceptan `scope` y acciones por props (DEC-016, DEC-072), así que el Company Portal no los copia.
+- Los ítems de `adminNav` de F siguen en `planned` y no hay entradas para las pantallas de G-04 (ver ROUTES): pendiente de pasar a `live`.
+
+Siguiente paso del proyecto: conectar el backend módulo a módulo según [BACKEND_INTEGRATION_PLAN.md](BACKEND_INTEGRATION_PLAN.md).
 
 ---
 

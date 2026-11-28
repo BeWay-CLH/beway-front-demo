@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-11-28 · Demo completa: fases 03 a 07 y bloques F y G (rama `demo/frontend-completo`)
+
+### Añadido
+- **Fase 03:** 17 fichas de marca en `/companies/<slug>` con siete composiciones y paletas por marca desde `data/fixtures/brands.ts`; el directorio pasa a 27 publicadas. Ficha continua con anclas (sustituye a las pestañas en las marcas).
+- **Fase 04:** catálogo de certificaciones con `?q=` y `?company=`, detalle, aula `/talent/courses/[slug]/aula`, evaluación bloqueada hasta completar y acreditación si existe. `lib/services/lessons.ts`.
+- **Fase 05:** `/talent/challenges*` y `/talent/miniprojects*` con propuesta (borrador y "Simular entrega"). `lib/services/challenges.ts`, `lib/actions/challenges.ts`.
+- **Fase 06:** Mi panel rehecho, Mi perfil y CV, Habilidades, certificaciones y evidencias, ventana "Vista para empresas". `data/fixtures/events.ts`.
+- **Fase 07:** `/talent/opportunities*` con guardadas y candidatura en tres pasos, galería y encuesta, login, registro, onboarding, recuperación, `/ayuda`, `/contact`, `/privacy`, `/terms`.
+- **Bloque F:** `/admin/dashboard`, `/admin/companies*`, `/admin/reviews*`, `/admin/surveys*` y `/admin/courses*` con sus editores (`components/survey/editor`, `components/course/editor`, reutilizables por el Company Portal).
+- **Bloque G:** `/talent/community*` y `/talent/messages*`; Admin: `/admin/users*`, `/admin/challenges`, `/admin/opportunities`, `/admin/community`, `/admin/claims`, `/admin/reports` y `/admin/companies/[id]/audit`.
+- **Documentación:** [BACKEND_INTEGRATION_PLAN.md](BACKEND_INTEGRATION_PLAN.md) (plan por módulos y fases), BE-026…BE-067 en BACKEND_HANDOFF (más BE-074 y BE-075 propuestos), rutas nuevas en ROUTES.
+
+### Cambiado
+- `/talent/dashboard` ya no tiene "Qué falta en tu perfil" ni "Accesos rápidos" (DEC-069). `/talent/profile/edit` gana Especialidad e Idiomas (DEC-070).
+- `CompanyEditor` recibe `scope` y acciones por props (DEC-016, DEC-072).
+
+### Decisiones
+- DEC-046 a DEC-055, DEC-060 a DEC-062 y DEC-066 a DEC-076 en `DECISIONS.md` (DEC-031 sustituida por DEC-060 en las 17 marcas).
+
+### Pendiente
+- **Company Portal** (`/company/*`, cuenta Elena, BE-068…BE-073, DEC-077…DEC-080): en construcción.
+- Los ítems de `adminNav` siguen en `planned` y no hay entradas para las pantallas de G (ver ROUTES). Ocultar un reto no lo retira del catálogo público.
+- Puerta: `npm run build` termina con código 1 por el aviso de seguridad de Next.js 16.4.2; desbordamiento de `/admin` a 390 px; revisión visual manual sin hacer (ver `docs/correcciones-visuales/PENDIENTES.md`).
+- Los lotes de Mi panel, Admin de contenidos y Admin G (oleada 2) no pasaron la puerta ni la revisión cruzada al escribir esto, y no están en ningún commit.
+
 ## 2026-11-05 · Correcciones visuales, fase 01 (base: tokens, DS, cabecera, cuenta, pie)
 
 ### Cambiado
