@@ -37,11 +37,11 @@
 | 03 · 17 fichas corporativas | Construida en demo | Commit `e1bd6a8`. 27 fichas publicadas (10 + 17), siete composiciones (DEC-060…DEC-062). Falta revisión visual y assets reales |
 | 04 · Certificaciones, aula y evaluación | Construida en demo | Commit `e1bd6a8`. Progreso solo con inscripción, evaluación bloqueada, acreditación si existe (DEC-046…DEC-048) |
 | 05 · Challenges y miniproyectos | Construida en demo | Commit `e1bd6a8`. Catálogos, detalle y propuesta simulada (DEC-049) |
-| 06 · Mi panel, perfil y credenciales | Construida en demo | **Sin commit** (oleada 2). Panel rehecho, perfil y CV, ventana "Vista para empresas" (DEC-069…DEC-071) |
+| 06 · Mi panel, perfil y credenciales | Construida en demo | Commit `dda621e` (oleada 2). Panel rehecho, perfil y CV, ventana "Vista para empresas" (DEC-069…DEC-071) |
 | 07 · Oportunidades, encuestas, acceso y ayuda | Construida en demo | Commit `e1bd6a8`. Oportunidades y candidatura simulada, galería y encuesta, login, registro, onboarding, `/ayuda` (DEC-050…DEC-055) |
 
 Además, en la misma rama y fuera de las fases: bloque F completo (F-01…F-06), bloque G de comunidad y mensajería (commit `e1bd6a8`) y
-bloque G de Admin (usuarios, moderación, denuncias, reclamaciones, reportes; **sin commit**). El Company Portal está en curso.
+bloque G de Admin (usuarios, moderación, denuncias, reclamaciones, reportes; commit `dda621e`) y el Company Portal (`/company/*`, cuenta Elena; commit `12351cd`).
 Lo que falta para cerrar cualquier fase está en `PENDIENTES.md`: la puerta de build (Next.js 16.4.2 con aviso de seguridad, P-1), el
 desbordamiento de `/admin` a 390 px (P-2) y la revisión visual manual, que ningún lote hizo.
 

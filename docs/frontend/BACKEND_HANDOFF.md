@@ -74,7 +74,12 @@ Estado de todas: **Pendiente — DTO por definir**, salvo que se indique.
 | BE-065 | Admin: cola de denuncias de la comunidad | `/admin/community` | G |
 | BE-066 | Admin: reclamaciones de ficha | `/admin/claims` | G |
 | BE-067 | Admin: reportes agregados y auditoría de ficha | `/admin/reports`, `/admin/companies/[id]/audit` | G |
-| BE-068…073 | Company Portal | `/company/*` | **En curso** (se documentan al cerrar el lote) |
+| BE-068 | Company Portal: ficha, encuestas y revisión con alcance empresa | `/company/profile`, `/company/surveys*` | G |
+| BE-069 | Company Portal: cursos de la empresa | `/company/courses*` | G |
+| BE-070 | Company Portal: candidaturas filtradas por consentimiento | `/company/opportunities` | G |
+| BE-071 | Company Portal: propuestas recibidas por challenge y su estado | `/company/challenges` | G |
+| BE-072 | Company Portal: talento que sigue a la empresa | `/company/talent` | G |
+| BE-073 | Company Portal: analítica agregada y embajadores | `/company/analytics`, `/company/ambassadors` | G |
 | BE-074 | Mensajes: marcar conversación como leída (propuesto) | `/talent/messages*` | G |
 | BE-075 | Notificaciones de la persona (propuesto) | cabecera | G |
 
@@ -290,7 +295,7 @@ solaparon: BE-040 y BE-041 son de **encuestas** (la lectura de perfil y visibili
 BE-006 y BE-007, y el CV como entidad es BE-057); la marca de leído de mensajes, que se propuso como BE-056, es **BE-074**.
 BE-022 (contacto) añade el consentimiento de privacidad y el acuse de recibo (hoy no envía nada). BE-008 y BE-009 se amplían con
 el filtro por empresa de los catálogos y con la ficha de marca (composición, paleta, tipografía, orden de bloques, logo y portada).
-Los comentarios del código que citen BE-040/BE-041 en oportunidades o BE-056 en mensajes deben leerse con esta nota.
+Esta numeración es la vigente: el código no cita BE-040/BE-041 fuera de encuestas ni BE-056 en mensajes.
 
 ### Aprendizaje (fase 04)
 
@@ -443,9 +448,28 @@ Los comentarios del código que citen BE-040/BE-041 en oportunidades o BE-056 en
 - Reportes: cifras de conjunto por periodo (altas, candidaturas, propuestas, intereses), **sin datos de personas concretas**; hoy rotulados "Ejemplo".
 - Auditoría por ficha: entradas con fecha, actor, acción y cambios antes y después; solo `admin`; ficha inexistente → 404 por id.
 
-### Company Portal (en curso)
+### Company Portal (2026-11-28)
 
-BE-068…BE-073 se están definiendo con la construcción de `/company/*` (cuenta demo "Elena"). Se documentan aquí cuando el lote cierre.
+Todo el portal recibe la empresa de `Session.companyId` (DEC-077) y el servidor la repite en cada operación (DEC-078): una empresa ajena da 404. Rol `company`, nunca mezclado con `talent` (DEC-080). Lo de analítica, embajadores, propuestas y candidaturas es hoy **ejemplo rotulado** (DEC-079).
+
+#### BE-068 · Ficha, encuestas y revisión con alcance empresa
+- Leer y editar la ficha propia, enviarla a revisión (cola de BE-017) · listar, crear y editar las encuestas de la empresa y enviarlas a revisión (reutiliza BE-018 con `scope: company`).
+- **Permisos:** representante de esa empresa; nada de publicar directo, publica Admin CLH. **Errores:** `forbidden`, 404 si la empresa no es la suya.
+
+#### BE-069 · Cursos de la empresa
+- Listar, crear y editar los cursos de la empresa (reutiliza BE-019 con `scope: company`). Mismos permisos y errores que BE-068.
+
+#### BE-070 · Candidaturas filtradas por consentimiento
+- Candidaturas a las oportunidades de la empresa con etapa (`new`, `viewed`, `interview`). Solo se devuelven las de personas que consintieron compartir su perfil con la empresa; el resto se cuenta (`hiddenWithoutConsent`) sin datos. Complementa BE-038.
+
+#### BE-071 · Propuestas recibidas por challenge
+- Propuestas de cada challenge de la empresa con autor, título, fecha y estado (`new`, `reviewed`, `shortlisted`) · cambiar el estado. Complementa BE-032.
+
+#### BE-072 · Talento que sigue a la empresa
+- Perfiles **públicos** que siguen a la empresa (nombre, titular, ubicación, aptitudes). Un perfil privado no aparece (BE-005, DEC-012).
+
+#### BE-073 · Analítica agregada y embajadores
+- Métricas del periodo y contenidos más vistos, **agregados, sin personas concretas** · embajadores de la empresa (rol, programa, estado `active` o `invited`, sesiones) con su alta y baja.
 
 ### Propuestos
 

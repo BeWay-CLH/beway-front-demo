@@ -45,7 +45,7 @@ Ver el plan en `PLAN.md`. Las fases 02 a 07 se ejecutan en sus ramas, en ese ord
 
 # Estado a 2026-11-28 · fases 03 a 07 y bloques F y G (construidos en demo)
 
-Los lotes se construyeron sin ejecutar `dev` ni `build` (los ejecuta la puerta). Antes de cerrar cualquier fase hay que pasar la puerta
+Los lotes se construyeron sin ejecutar `dev` ni `build` (los ejecuta la puerta; hoy hay además `npm run smoke`). Antes de cerrar cualquier fase hay que pasar la puerta
 completa y revisar a mano. Los pendientes de backend están en [`BACKEND_INTEGRATION_PLAN.md`](../frontend/BACKEND_INTEGRATION_PLAN.md).
 
 ## Puerta y entorno
@@ -53,8 +53,8 @@ completa y revisar a mano. Los pendientes de backend están en [`BACKEND_INTEGRA
 | # | Pendiente | Causa | Dónde se cierra |
 |---|---|---|---|
 | P-1 | `npm run build` compila y genera las 33 páginas, pero termina con código 1 por `SecurityFatalError`: Next.js 16.4.2 tiene un aviso de vulnerabilidad conocida (y `npm audit` reporta 1 moderada). | No se ejecutó ninguna actualización de Next: es decisión del usuario. En la puerta 1 el reintento completó con el aviso como advertencia; la puerta 1 bis falló. | Decisión del usuario: actualizar Next.js o decidir si ese chequeo bloquea el build. |
-| P-2 | Smoke: 32 comprobaciones de desbordamiento horizontal a 390 px, todas en rutas de `/admin` (el avatar "LM" llega a 392-393 px). | Cabecera compartida del espacio Admin (`AppShell` con la etiqueta "Admin CLH"); la 404 de Admin también desborda. No lo causan las pantallas de F y G. | `components/shells/AppShell.tsx`. Verificar a 390 px en claro y oscuro. |
-| P-3 | `scripts/smoke.mjs` y su lista de rutas: la sesión `elena` no existe en `data/fixtures/accounts.ts` (se saltan sus rutas) y las sesiones `anónimo` y `anon` deben ser `none`. | El Company Portal con la cuenta Elena está en construcción. | Al cerrar el Company Portal. |
+| P-2 | **Cerrado el 2026-11-28.** Desborde horizontal de `/admin` a 390 px (el avatar llegaba a 392-393 px). | Cabecera compartida del espacio Admin. | Corregido; `npm run smoke` lo comprueba a 390, 768 y 1440 px. |
+| P-3 | **Cerrado el 2026-11-28.** `adminNav` con sus 11 ítems en `live` (ver F-1) y smoke con la sesión `elena` y `none`. | `lib/routes.ts` y `scripts/smoke-routes.json`. | Hecho. |
 | P-4 | Verificación visual en 1440, 768 y 390 px, claro y oscuro, con teclado. | Ningún lote la hizo: el smoke de la puerta no comprueba textos ni apariencia. | Puerta de cada fase y pasada visual manual. Las rutas de prueba están en los informes de cada lote. |
 | P-5 | `docs/frontend/PRODUCT.md`, citado por el lote de Admin G, no existe. | El archivo está en la raíz (`PRODUCT.md`, DEC-044). | Corregir la referencia. |
 
@@ -131,7 +131,7 @@ completa y revisar a mano. Los pendientes de backend están en [`BACKEND_INTEGRA
 
 | # | Pendiente | Causa | Dónde se cierra |
 |---|---|---|---|
-| F-1 | `adminNav` mantiene Empresas, Revisiones, Encuestas y Cursos en `planned` y no tiene entradas para Usuarios, Retos, Oportunidades, Comunidad, Reclamaciones y Reportes. | `lib/routes.ts` quedó fuera de los lotes. Con más ítems habrá que revisar el ancho de la cabecera o pasarlos a un menú. | `lib/routes.ts`. |
+| F-1 | **Cerrado el 2026-11-28.** `adminNav` tiene 11 ítems `live` (Inicio, Empresas, Revisiones, Encuestas, Cursos, Usuarios, Challenges, Oportunidades, Comunidad, Claiming, Reportes). | `lib/routes.ts`. | Hecho. |
 | F-2 | La ficha no enlaza a su auditoría (`/admin/companies/[id]/audit`). | `CompanyEditor` es de F-03. | Retoque de `CompanyEditor`. |
 | F-3 | Ocultar un reto, una oportunidad o una respuesta no retira nada del catálogo ni del hilo públicos. | `challenges.ts`, `opportunities.ts` y `community.ts` no leen la moderación (DEC-075). | BE-064 y BE-065. |
 | F-4 | Lectura de fichas de Admin desde el fixture, sin pasar por `services/companies.ts`. | El servicio público solo exporta publicadas. | BE-016. |
@@ -140,4 +140,4 @@ completa y revisar a mano. Los pendientes de backend están en [`BACKEND_INTEGRA
 
 ## Company Portal
 
-En construcción (`/company/*`, cuenta Elena, BE-068…BE-073, DEC-077…DEC-080). Sus pendientes se añaden aquí al cerrar el lote.
+Hecho en demo el 2026-11-28 (`/company/*`, cuenta Elena, BE-068…BE-073, DEC-077…DEC-080). Pendiente: analítica, embajadores, propuestas y candidaturas son ejemplo rotulado (DEC-079) hasta que haya backend; revisión visual manual en claro y oscuro sin hacer (P-4).

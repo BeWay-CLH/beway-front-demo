@@ -9,12 +9,12 @@ tener que redecidir. Plantilla al final. Modelos en [FRONTEND_MODELS.md](FRONTEN
 ## Parte 1 · Existentes
 
 ### Landing · `/`
-- **Archivo:** `app/(public)/page.tsx` · **Actor:** visitante · **Bloque:** starter, A-07/A-08 pendientes.
-- **Componentes:** `Photo overlay="hero"`, `NavButton`, `Card`, `StatStrip`, `SectionLabel`, `FeatureCard`, `LogoMarquee`, `Card surface="gradient"`.
-- **Datos:** `homeStats`, `pillars`, `partnerLogos` de `data/mock.ts`.
+- **Archivo:** `app/(public)/page.tsx` · **Actor:** visitante · **Bloque:** starter; A-07/A-08 cerrados (sin cifras).
+- **Componentes:** `Photo overlay="hero"`, `Button`, `CompanyGrid` y los logos de socios (sin `StatStrip`).
+- **Datos:** `partnerLogos` de `data/fixtures/landing.ts`; empresas de `getCompanies()`.
 - **Interacciones:** CTAs a `/signup` y `/companies`.
-- **Simulación:** las cifras de `homeStats` son de ejemplo (OI-003).
-- **Mobile:** desborda a 390 px (A-07).
+- **Simulación:** ninguna cifra en pantalla (OI-003 resuelto por supresión).
+- **Mobile:** sin desborde a 390 px (A-07).
 
 ### Catálogo de empresas · `/companies`
 - **Archivo:** `app/(shared)/companies/` (`page.tsx` de servidor, `CompaniesView` de cliente) · **Actor:** cualquiera · **Bloque/ticket:** C-03.
@@ -319,6 +319,41 @@ fija su acción ("Ver todas…") al pie de la tarjeta.
 ### F-05 / F-06 · Encuestas y cursos (Admin)
 - Listado con estado, empresa que publica y fechas; editor por secciones/preguntas (encuestas) o por apartados (cursos); vista previa con el mismo componente que ve Talent.
 - El editor de encuestas vive en `components/survey/` para reutilizarlo en `/company/surveys` (DEC-016). Admin elige la empresa publicadora (por defecto `cmp-clh`); un representante solo publica para la suya.
+
+---
+
+## Fases 03 a 07 y bloques F y G · implementado en modo demo (2026-11-28)
+
+Una línea por pantalla: ruta · archivo · datos · simulación. Detalle de datos en [FRONTEND_MODELS.md](FRONTEND_MODELS.md); operaciones en BE-026…BE-075.
+
+### Talent
+- `/talent/courses/[slug]/aula` · `app/talent/courses/[slug]/aula/` · `getClassroom` · progreso solo en el navegador, evaluación bloqueada hasta completar.
+- `/talent/challenges`, `/[slug]`, `/[slug]/submit` y `/talent/miniprojects`, `/[slug]` · `app/talent/challenges/**`, `app/talent/miniprojects/**` · `getChallenges`, `getChallengeBySlug`, `getProposal` · unirse, borrador y "Simular entrega" son "Simulación".
+- `/talent/opportunities`, `/[slug]`, `/[slug]/apply` · `app/talent/opportunities/**` · `getOpportunities`, `getOpportunityBySlug` · guardadas y candidatura en tres pasos solo en la pestaña.
+- `/talent/community`, `/[slug]` · `app/talent/community/**` · `getCommunityTopics`, `getCommunityThread` · responder y denunciar no llegan a nadie.
+- `/talent/messages`, `/[id]` · `app/talent/messages/**` · `getMessageThreads`, `getMessageThread` (solo las propias, 404 si no) · enviar es simulación.
+- `/talent/dashboard`, `/talent/profile`, `/talent/profile/edit`, `/talent/credentials` rehechos (fase 06) · servicios de dashboard, perfiles y credenciales · Score, validaciones y eventos son ejemplo rotulado.
+- `/login`, `/signup`, `/forgot-password`, `/talent/onboarding`, `/ayuda`, `/contact`, `/privacy`, `/terms` (fase 07) · `app/(auth)/**`, `app/(public)/**` · cualquier correo entra; textos legales en borrador. `/programas` redirige a `/talent/challenges`.
+
+### Admin CLH
+- `/admin/dashboard`, `/admin/companies*`, `/admin/reviews*`, `/admin/surveys*`, `/admin/courses*` (F-01…F-06, ver arriba) · servicios `editorial`, `survey-admin`, `course-admin` · guardar y publicar son simulación.
+- `/admin/users`, `/[id]` · `app/admin/users/**` · `getAdminUsers`, `getAdminUser` (sin correo ni teléfono) · suspender y cambiar roles son simulación.
+- `/admin/challenges`, `/admin/opportunities` · `getAdminChallenges`, `getAdminOpportunities` · ocultar no retira del catálogo público (BE-064).
+- `/admin/community` · `getCommunityReports` · denunciante oculto; ocultar un texto no cambia la vista pública (BE-065).
+- `/admin/claims` · `getClaims` · rechazar exige motivo.
+- `/admin/reports`, `/admin/companies/[id]/audit` · `getAdminReports`, `getCompanyAudit` · reportes rotulados "Ejemplo".
+
+### Company (Elena, Datalia)
+- `/company` redirige a `/company/dashboard` · `app/company/dashboard/` · `getPortalSummary` · cifras de la empresa de la sesión.
+- `/company/profile` · `getPortalCompany`, editor `scope: company` · guardar y enviar a revisión son simulación.
+- `/company/surveys`, `/new`, `/[id]/edit` · `getPortalSurveys`, `getPortalSurvey` · editor reutilizado (DEC-016); publicar es simulación.
+- `/company/courses`, `/new`, `/[id]/edit` · `getPortalCourses`, `getPortalCourse` · ídem.
+- `/company/challenges` · `getPortalChallenges` · propuestas recibidas y su estado, ejemplo rotulado.
+- `/company/opportunities` · `getPortalOpportunities` · candidaturas solo de quien consintió; resto contado sin datos.
+- `/company/analytics` · `getPortalAnalytics` · agregados de ejemplo rotulado.
+- `/company/talent` · `getPortalTalent` · perfiles públicos que siguen a la empresa.
+- `/company/ambassadors` · `getPortalAmbassadors` · ejemplo rotulado.
+- Todas: `requireCompanyId()` (`lib/company-session.ts`); 404 fuera de su empresa (DEC-077).
 
 ---
 

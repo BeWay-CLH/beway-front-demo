@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-28 (cierre) · Company Portal, integración y arreglos
+
+### Añadido
+- **Company Portal** en `app/company/**` (dashboard, ficha, encuestas, cursos, challenges, oportunidades, analítica, talento y embajadores) con la cuenta demo Elena Ruiz (Datalia): `Session.companyId`, botón "Entrar como Elena" en `/login`, `proxy.ts` protege `/company/*`, `lib/company-session.ts`, `lib/services/company-portal.ts`. BE-068…BE-073 y DEC-077…DEC-080.
+- `npm run smoke` con `scripts/smoke-routes.json` (X-02). Menú personal con Comunidad y Mensajes (talento) y "Mi panel" (empresa).
+
+### Cambiado
+- `adminNav` con 11 ítems `live`. `/programas` redirige a `/talent/challenges`. `data/mock.ts` sustituido por `data/fixtures/landing.ts` y `components/InProgressScreen.tsx` eliminado (DEC-041). La bienvenida ya no pinta cifras (A-07, A-08 cerrados).
+
+### Arreglado
+- `/talent/dashboard` daba 500 (`ChallengeCard` ahora es componente de cliente) y `/admin` desbordaba a 390 px (P-2, P-3 y F-1 cerrados). Sigue abierto P-1 (Next 16.4.2).
+
 ## 2026-11-28 · Demo completa: fases 03 a 07 y bloques F y G (rama `demo/frontend-completo`)
 
 ### Añadido
@@ -20,10 +32,8 @@
 - DEC-046 a DEC-055, DEC-060 a DEC-062 y DEC-066 a DEC-076 en `DECISIONS.md` (DEC-031 sustituida por DEC-060 en las 17 marcas).
 
 ### Pendiente
-- **Company Portal** (`/company/*`, cuenta Elena, BE-068…BE-073, DEC-077…DEC-080): en construcción.
-- Los ítems de `adminNav` siguen en `planned` y no hay entradas para las pantallas de G (ver ROUTES). Ocultar un reto no lo retira del catálogo público.
-- Puerta: `npm run build` termina con código 1 por el aviso de seguridad de Next.js 16.4.2; desbordamiento de `/admin` a 390 px; revisión visual manual sin hacer (ver `docs/correcciones-visuales/PENDIENTES.md`).
-- Los lotes de Mi panel, Admin de contenidos y Admin G (oleada 2) no pasaron la puerta ni la revisión cruzada al escribir esto, y no están en ningún commit.
+- Ocultar un reto, una oportunidad o un texto no lo retira del catálogo público (BE-064, BE-065).
+- Puerta: `npm run build` puede terminar con código 1 por el aviso de seguridad de Next.js 16.4.2 (`SecurityFatalError`; el reintento pasa). Actualizar Next es decisión del usuario (P-1 de `docs/correcciones-visuales/PENDIENTES.md`). La revisión visual manual sigue sin hacer.
 
 ## 2026-11-05 · Correcciones visuales, fase 01 (base: tokens, DS, cabecera, cuenta, pie)
 

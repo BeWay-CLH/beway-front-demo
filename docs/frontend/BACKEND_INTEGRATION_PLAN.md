@@ -17,7 +17,7 @@ Si algo de aquí contradice al código, manda el código; avisa para corregir el
   candidaturas, guardadas, seguimiento, interés, bloques marcados, respuestas y mensajes). Hay que sustituirlos por
   lecturas del servidor al conectar cada módulo (ver tabla del apartado 5).
 - **La sesión es una cookie de demo** (`bw_demo`, DEC-023) que `lib/session.ts` traduce a una cuenta de `data/fixtures/accounts.ts`
-  (Lucía, Marcos y, en el Company Portal en curso, Elena). `proxy.ts` solo redirige de forma optimista a `/login?next=`.
+  (Lucía, Marcos y Elena, del Company Portal). `proxy.ts` solo redirige de forma optimista a `/login?next=`.
 - Hay **tests de dominio** en `lib/models/editor-rules.test.ts` y `lib/services/*.test.ts` (admin, challenges, opportunities):
   son la red de seguridad al cambiar un servicio.
 
@@ -59,7 +59,7 @@ Si algo de aquí contradice al código, manda el código; avisa para corregir el
 | 12 | Admin editorial | BE-003, 016, 017, 020 | `services/editorial.ts`, `actions/editorial.ts` | 1, 3 | 3 | Alto: publica fichas |
 | 13 | Admin de contenidos | BE-018, 019, 061, 062 | `services/survey-admin.ts`, `course-admin.ts`, `actions/survey-admin.ts`, `course-admin.ts` | 1, 5, 6, 12 | 4 | Medio: bloqueo con respuestas |
 | 14 | Admin G | BE-063…067 | `services/admin.ts`, `actions/admin.ts` | 1, 7, 8, 9, 12 | 7 | Alto: moderación y cuentas |
-| 15 | Company Portal (en curso) | BE-068…073 | por definir (`/company/*`) | 1, 12, 13, 14 (BE-066) | 7 | Alto: alcance por empresa |
+| 15 | Company Portal | BE-068…073 | `services/company-portal.ts`, `actions/company-portal.ts` | 1, 12, 13, 14 (BE-066) | 7 | Alto: alcance por empresa |
 | 16 | Landing y páginas públicas | BE-022, 024 | landing (A-08), `/contact` | — | 7 | Bajo |
 
 ## 4. Orden recomendado por fases
@@ -77,7 +77,6 @@ Si algo de aquí contradice al código, manda el código; avisa para corregir el
 
 Reglas de ritmo: **un módulo se conecta entero** (lectura, escritura, `sessionStorage` retirado, textos "Simulación" retirados,
 404 y errores) antes de empezar el siguiente. Dos módulos de la misma fase pueden ir en paralelo si no comparten servicio.
-Los pasos de la fase 7 del Company Portal se detallan cuando cierre su construcción en demo.
 
 ## 5. Detalle por módulo
 
@@ -242,14 +241,17 @@ Convención: `archivo → función` en `lib/`. "Almacén" es el fichero de `sess
   - El denunciante no se muestra a quien modera; rechazar una reclamación exige motivo; los reportes son agregados y rotulados "Ejemplo" hasta que haya datos reales (evitar reidentificar con grupos pequeños).
 - **Conectado cuando:** suspender una cuenta cierra su acceso; ocultar un reto o un texto lo retira de la vista pública; la auditoría de una ficha lista cambios reales.
 
-### 15 · Company Portal (en curso)
-- **Estado:** se está construyendo en demo (`/company/*`, cuenta demo "Elena", BE-068…BE-073, DEC-077…DEC-080). **Aún no existe `app/company/`**. Este apartado se completa cuando se cierre el lote.
-- **Previsto:** reutiliza los editores de fichas, encuestas y cursos con `scope: company` (DEC-016, DEC-072), por lo que hereda las conexiones 12 y 13; el rol `company` y la pertenencia a una empresa salen del módulo 1; la reclamación aprobada (BE-066) es lo que concede la gestión.
-- **Riesgos:** el alcance es **siempre una sola empresa** y se aplica en servidor; quien representa a una empresa no ve datos personales de talento sin consentimiento ni la identidad de quien sigue o denuncia; Talent visible autorizado (`/company/talent`) y Analítica son las pantallas más sensibles.
-- **Conectado cuando:** una empresa edita y envía a revisión solo lo suyo y no puede abrir el recurso de otra aunque conozca el id.
+### 15 · Company Portal
+- **Estado:** hecho en demo (2026-11-28): `app/company/**` con la cuenta demo "Elena" (Datalia), BE-068…BE-073, DEC-077…DEC-080.
+- **Cambiar:** `lib/services/company-portal.ts` (única puerta, todas las funciones reciben `companyId`): `getPortalCompany`, `getPortalSurveys`, `getPortalSurvey`, `getPortalCourses`, `getPortalCourse`, `getPortalChallenges`, `getPortalOpportunities`, `getPortalTalent`, `getPortalAmbassadors`, `getPortalAnalytics`, `getPortalSummary`; acciones `lib/actions/company-portal.ts` (`saveCompanyProfile`, `sendCompanyProfile`, `savePortalSurvey`, `publishPortalSurvey`, `closePortalSurvey`, `savePortalCourse`, `publishPortalCourse`, `closePortalCourse`). `lib/company-session.ts → requireCompanyId` pasa a leer la empresa del token. Fixture `data/fixtures/company-portal.ts`; modelos `lib/models/company-portal.ts`.
+- **Operaciones:** BE-068 (ficha, encuestas y revisión), BE-069 (cursos), BE-070 (candidaturas con consentimiento), BE-071 (propuestas), BE-072 (talento que sigue), BE-073 (analítica y embajadores), BE-003.
+- **Adapter:** `lib/adapters/company-portal.ts`. Reutiliza los de editorial, encuestas y cursos (módulos 12 y 13) con `scope: company` (DEC-016, DEC-072).
+- **Dependencias:** 1 (rol `company` y `companyId` en la sesión, DEC-077), 12, 13, 8 (candidaturas), 7 (propuestas), 14 (BE-066: la reclamación aprobada concede la gestión).
+- **Riesgos:** el alcance es **siempre una sola empresa** y el servidor lo aplica en cada operación (DEC-078); 404 y no "sin acceso" para otra empresa; las candidaturas solo muestran a quien consintió; talento solo con perfil público; la analítica es agregada y hoy es ejemplo rotulado (DEC-079). Talent y Company no se mezclan (DEC-080).
+- **Conectado cuando:** una empresa edita y envía a revisión solo lo suyo y no puede abrir el recurso de otra aunque conozca el id; los rótulos "ejemplo" desaparecen donde haya datos reales.
 
 ### 16 · Landing y páginas públicas
-- **Cambiar:** cifras de la landing (A-08, abierto): hoy `homeStats` de `data/mock.ts`; crear `getPublicStats()` con `PublicStatsVM` y conectar BE-024 (si una cifra no llega, la tarjeta no se pinta). `/contact`: BE-022 (nombre, correo, motivo, mensaje de hasta 2.000 y consentimiento de privacidad) con acuse de recibo. `/privacy` y `/terms` siguen en borrador hasta la revisión legal (L-XX y LQ pendientes).
+- **Cambiar:** cifras de la landing (A-08): la bienvenida ya no las muestra; `homeStats` queda en `data/fixtures/landing.ts` solo para la guía de estilo. Si vuelven, crear `getPublicStats()` con `PublicStatsVM` y conectar BE-024 (si una cifra no llega, la tarjeta no se pinta). `/contact`: BE-022 (nombre, correo, motivo, mensaje de hasta 2.000 y consentimiento de privacidad) con acuse de recibo. `/privacy` y `/terms` siguen en borrador hasta la revisión legal (L-XX y LQ pendientes).
 - **Adapter:** `lib/adapters/stats.ts`.
 - **Riesgos:** las cifras no pueden contradecir el perfil privado por defecto (DEC-012); el formulario de contacto trata datos personales: consentimiento y retención por definir con legal.
 - **Conectado cuando:** las cifras salen del backend y `/contact` entrega el mensaje con acuse real.

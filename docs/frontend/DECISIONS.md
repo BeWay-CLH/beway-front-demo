@@ -62,6 +62,10 @@ vigentes y no se reabren sin evidencia de conflicto real; aquí se registran las
 | DEC-074 | Cuentas sin datos de contacto y autoprotección del admin | 2026-11-28 | Vigente |
 | DEC-075 | Moderación independiente de la publicación | 2026-11-28 | Vigente · hasta BE-064 |
 | DEC-076 | Denuncias anónimas para quien modera, motivo al rechazar y reportes rotulados | 2026-11-28 | Vigente |
+| DEC-077 | El representante se identifica por `Session.companyId`; 404 fuera de su empresa | 2026-11-28 | Vigente · hasta BE-003 |
+| DEC-078 | Doble comprobación de rol y empresa: en el layout y en cada acción | 2026-11-28 | Vigente |
+| DEC-079 | Analítica, embajadores, propuestas y candidaturas del portal son ejemplo rotulado | 2026-11-28 | Vigente · hasta BE-070…BE-073 |
+| DEC-080 | Talent y Company no se mezclan: Elena solo es Empresa | 2026-11-28 | Vigente |
 
 ---
 
@@ -371,12 +375,12 @@ controles locales con input nativo porque `Radio`, `Checkbox` y `Switch` del DS 
 **Consecuencias.** Al llegar BE-010…BE-015 se sustituyen los cuerpos de los servicios y desaparecen `demo-store.ts` y `survey-store.ts`. Las pantallas
 no cambian.
 
-### DEC-035 · `/programas` redirige a `/companies` (E-08)
+### DEC-035 · `/programas` redirige a `/companies` (E-08; hoy a `/talent/challenges`)
 
 **Contexto.** DEC-009 dejó `/programas` como legado: mezcla mentorías, retos y prácticas, no es un catálogo de cursos y su URL está en español.
 **Decisión.** `app/(public)/programas/page.tsx` redirige (307) a `/companies`, donde cada ficha ya tiene el módulo "Programas" (DEC-020), y se borra
-`ProgramasView.tsx`. El modelo `Program` de `data/mock.ts` se conserva solo porque el inicio de Admin cuenta con él (F-01).
-**Consecuencias.** Un enlace compartido sigue funcionando. Cuando existan retos y oportunidades (G), esa URL puede apuntar a ellos. Mentorías y
+`ProgramasView.tsx`. El modelo `Program` de `data/mock.ts` se conservó solo porque el inicio de Admin contaba con él (F-01); `data/mock.ts` ya no existe.
+**Consecuencias.** Un enlace compartido sigue funcionando. **Actualización 2026-11-28:** con los challenges construidos, `/programas` redirige a `/talent/challenges`. Mentorías y
 cursos siguen siendo dominios distintos (OI-010).
 
 ### DEC-036 · Cabecera plegable hasta `lg` y sellos de estado en frase
@@ -471,8 +475,7 @@ con solo dos logros y sin contenido que inventar.
 ## Fases 03 a 07 y bloques F y G (2026-11-28)
 
 Registradas al cerrar los lotes de la demo. Los números DEC-056 a DEC-059 y DEC-063 a DEC-065 no se usan: algunas referencias a
-DEC-063…DEC-065 que había en el código no existían y se quitaron. DEC-077 a DEC-080 están reservadas para el Company Portal, que se
-está construyendo y se registra al cerrar.
+DEC-063…DEC-065 que había en el código no existían y se quitaron. DEC-077 a DEC-080 son del Company Portal (hecho en demo el 2026-11-28).
 
 ### DEC-046 · Progreso del aprendizaje solo con inscripción (fase 04)
 
@@ -590,3 +593,23 @@ está construyendo y se registra al cerrar.
 
 **Decisión.** La cola de denuncias no muestra quién denunció. Rechazar una reclamación exige motivo escrito; aprobar no. Los reportes son solo agregados y se rotulan "Ejemplo" en cada tabla y título.
 **Consecuencias.** BE-065 y BE-066 guardan el denunciante y el motivo fuera de la vista de moderación. BE-067 no expone datos de personas concretas.
+
+### DEC-077 · El representante se identifica por `Session.companyId` (bloque G)
+
+**Decisión.** Quien tiene el rol `company` lleva en la sesión el id de su empresa (`Session.companyId`; `lib/company-session.ts → requireCompanyId`). Cada servicio de `lib/services/company-portal.ts` recibe ese id y solo devuelve lo de esa empresa; un recurso de otra empresa da 404 (no "sin acceso"), para no revelar que existe.
+**Consecuencias.** BE-068…BE-073 reciben la empresa del token, nunca de la URL ni del cuerpo (BE-003).
+
+### DEC-078 · Doble comprobación de rol y empresa (bloque G)
+
+**Decisión.** `app/company/layout.tsx` comprueba el rol y la empresa asignada (si faltan, `PageState forbidden`), y cada página y cada acción (`lib/actions/company-portal.ts`) lo repiten. Ocultar el menú o confiar en el layout no basta.
+**Consecuencias.** El servidor real repite la comprobación en cada operación.
+
+### DEC-079 · Analítica, embajadores, propuestas y candidaturas son ejemplo rotulado (bloque G)
+
+**Decisión.** Lo que aún no tiene origen real (`data/fixtures/company-portal.ts`: analítica, embajadores, propuestas recibidas y candidaturas) se muestra rotulado "ejemplo" en pantalla. Las candidaturas solo muestran a quien consintió compartir su perfil y cuentan las demás sin datos (`hiddenWithoutConsent`).
+**Consecuencias.** Se quitan los rótulos al llegar BE-070…BE-073; la analítica sigue siendo agregada.
+
+### DEC-080 · Talent y Company no se mezclan (bloque G)
+
+**Decisión.** Una cuenta de empresa no tiene espacio Talent: Elena solo tiene el rol `company` y `/talent/dashboard` le da 404. El menú personal le ofrece "Mi panel" hacia `/company/dashboard`. Su "Talento" son perfiles públicos que siguen a la empresa (BE-072), no su propia actividad.
+**Consecuencias.** Quien represente a una empresa y además busque trabajo necesita dos cuentas, o un cambio de espacio a decidir con producto.

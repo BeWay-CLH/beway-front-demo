@@ -16,7 +16,7 @@ Para presentar la demo, la `DemoBar` enlaza el inicio de cada espacio: `/`, `/ta
 
 | URL | Pantalla | Producto | Real | Ticket | Layout | Acceso |
 |---|---|---|---|---|---|---|
-| `/` | Landing | NOW | Hecha | A-08 (copy) | Public | Público |
+| `/` | Landing | NOW | Hecha | A-07, A-08 | Public | Público |
 | `/companies` | Directorio de empresas: 27 publicadas (10 genéricas y 17 marcas), `?q=&category=&page=` | NOW | Hecha | C-03, fase 03 | Shared | Público |
 | `/companies/[slug]` | Ficha canónica de empresa; las 17 marcas usan ficha continua con anclas y composición propia (DEC-060, DEC-061) | NOW | Hecha | C-02, fase 03 | Shared | Público; solo fichas publicadas |
 | `/u/[username]` | Perfil compartible | NOW | Hecha | B-06 | Shared | Según visibilidad; privado por defecto |
@@ -66,22 +66,24 @@ si hay enlaces compartidos a ella, se añade una redirección cuando exista E-07
 
 ## C. Company (privado)
 
-**En construcción en la demo (2026-11-28):** el Company Portal se está construyendo ahora con la cuenta demo Elena (BE-068…BE-073,
-DEC-077…DEC-080). `app/company/` **todavía no existe** y estas rutas siguen sin estado `Hecha`; esta sección se actualiza al cerrar el lote.
-Plan original: se crea `company/layout.tsx` con guard de rol `company` y `AppShell space="company"` solo cuando exista
-la primera pantalla útil (G). `/company/surveys` reutiliza el editor de encuestas de F-05 (DEC-016).
+**Hecho en demo (2026-11-28):** el Company Portal vive en `app/company/` con la cuenta demo Elena Ruiz (Datalia, BE-068…BE-073,
+DEC-077…DEC-080). `company/layout.tsx` comprueba el rol `company` y `Session.companyId` y monta `AppShell space="company"`; sin ellos,
+`PageState forbidden`. Cada página y cada acción vuelven a comprobar la empresa (DEC-078); una empresa ajena da 404 (DEC-077).
+`proxy.ts` protege `/company/*`. Analítica, embajadores, propuestas y candidaturas son ejemplo rotulado (DEC-079). Elena solo es Empresa:
+`/talent/dashboard` le da 404 (DEC-080). Los editores de F-05 y F-06 se reutilizan con `scope: company` (DEC-016).
 
-| URL | Pantalla | Acceso |
-|---|---|---|
-| `/company` | Redirección a dashboard | Representante |
-| `/company/dashboard` | Visión general | Representante |
-| `/company/profile` | Administración de ficha | Representante autorizado |
-| `/company/surveys` | Encuestas de empresa | Representante autorizado |
-| `/company/courses` | Programas corporativos | Representante autorizado |
-| `/company/challenges` | Retos corporativos | Representante autorizado |
-| `/company/analytics` | Reportes | Representante autorizado |
-| `/company/talent` | Talento visible autorizado | Representante autorizado |
-| `/company/ambassadors` | Embajadores | Representante autorizado |
+| URL | Pantalla | Real | Ticket | Acceso |
+|---|---|---|---|---|
+| `/company` | Redirección a dashboard | Hecha | G-05 | Representante |
+| `/company/dashboard` | Visión general: resumen de la empresa | Hecha (simulación) | BE-068 | Representante |
+| `/company/profile` | Administración de ficha (editor `scope: company`, a revisión) | Hecha (simulación) | BE-068 | Representante autorizado |
+| `/company/surveys`, `/new`, `/[id]/edit` | Encuestas de la empresa: listado y editor, a revisión | Hecha (simulación) | BE-068 | Representante autorizado |
+| `/company/courses`, `/new`, `/[id]/edit` | Cursos de la empresa: listado y editor | Hecha (simulación) | BE-069 | Representante autorizado |
+| `/company/challenges` | Challenges propios con propuestas recibidas y su estado | Hecha (ejemplo rotulado) | BE-071 | Representante autorizado |
+| `/company/opportunities` | Oportunidades propias y candidaturas filtradas por consentimiento | Hecha (ejemplo rotulado) | BE-070 | Representante autorizado |
+| `/company/analytics` | Analítica agregada | Hecha (ejemplo rotulado) | BE-073 | Representante autorizado |
+| `/company/talent` | Talento: perfiles públicos que siguen a la empresa | Hecha | BE-072 | Representante autorizado |
+| `/company/ambassadors` | Embajadores | Hecha (ejemplo rotulado) | BE-073 | Representante autorizado |
 
 ## D. Admin CLH
 
@@ -117,16 +119,16 @@ Construido en `demo/frontend-completo` con fixtures y escrituras simuladas (DEC-
 [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md); cómo se conectan: [BACKEND_INTEGRATION_PLAN.md](BACKEND_INTEGRATION_PLAN.md).
 
 - **Menús:** `publicNav` y `talentNav` ya marcan `live` Empresas, Certificaciones, Challenges, Miniproyectos, Encuestas, Oportunidades y
-  Comunidad. `adminNav` **sigue con Empresas, Revisiones, Encuestas y Cursos en `planned`** y no tiene entradas para las pantallas del
-  bloque G (usuarios, retos, oportunidades, comunidad, reclamaciones, reportes): las pantallas existen pero solo se llega por URL.
-  Pasarlas a `live` es el último paso de cada ticket (README).
+  Comunidad. `adminNav` tiene 11 ítems `live` (Inicio, Empresas, Revisiones, Encuestas, Cursos, Usuarios, Challenges, Oportunidades,
+  Comunidad, Claiming, Reportes) y `companyNav` 9. El menú personal (`components/shells/AccountMenus.tsx`) lleva a Comunidad y Mensajes
+  en talento y a "Mi panel" (`/company/dashboard`) en empresa.
 - **Rutas con filtros en la URL** (resueltos en servidor): `?q=` y `?company=` en certificaciones, challenges, encuestas, oportunidades y
   comunidad; `?company=` solo admite una empresa publicada. Los bloques de la ficha de marca enlazan a estos catálogos y un bloque sin
   registros se muestra como "Próximamente" sin enlace (DEC-062).
 - **Moderación:** ocultar un reto o una oportunidad en `/admin/challenges` y `/admin/opportunities` aún **no** los retira del catálogo
   público (BE-064). Ocultar un texto en `/admin/community` tampoco cambia la vista pública (BE-065).
-- **Company Portal:** en construcción (`/company/*`, cuenta Elena); `app/company/` no existe aún.
-- **Cuentas de demo:** Lucía (Talent y Admin CLH), Marcos (Talent, perfil privado) y Elena (Company Portal, en curso).
+- **Company Portal:** hecho en demo (`/company/*`, cuenta Elena); ver sección C.
+- **Cuentas de demo:** Lucía (Talent y Admin CLH), Marcos (Talent, perfil privado) y Elena (Company Portal, solo Empresa).
 
 ## Estado del bloque C (2026-10-22)
 
@@ -137,7 +139,7 @@ Construido en `demo/frontend-completo` con fixtures y escrituras simuladas (DEC-
 ## Estado del bloque B (2026-10-22)
 
 Todas las rutas de acceso y de perfil funcionan en modo demo. Las escrituras son simulaciones (DEC-006).
-Acceso: cookie `bw_demo` (DEC-023). Sin cookie, `proxy.ts` manda `/talent/*` y `/admin/*` a `/login?next=<ruta>`.
+Acceso: cookie `bw_demo` (DEC-023). Sin cookie, `proxy.ts` manda `/talent/*`, `/admin/*` y `/company/*` a `/login?next=<ruta>`.
 Cuentas: Lucía (Talent y Admin CLH) y Marcos (solo Talent, perfil privado). Un nombre de usuario antiguo da 404.
 
 ## Redirecciones y legado
@@ -150,7 +152,7 @@ Cuentas: Lucía (Talent y Admin CLH) y Marcos (solo Talent, perfil privado). Un 
 | `/talent/companies` | `/companies` | 307 | `app/talent/companies/page.tsx` | Ficha única (DEC-001, decisión 3) | Si hay exploración personalizada |
 | `/admin` | `/admin/dashboard` | 307 | `app/admin/page.tsx` | Entrada del espacio | Permanente |
 | `/talent/certifications` | `/talent/credentials` | — | No se crea | Ruta del demo antiguo (DEC-021) | No hay enlaces que proteger (E-07) |
-| `/programas` | `/companies` | 307 | `app/(public)/programas/page.tsx` | Legado del starter: mentorías, retos y prácticas, no cursos (E-08, DEC-035) | Ya existen retos y oportunidades: decidir si se retira |
+| `/programas` | `/talent/challenges` | 307 | `app/(public)/programas/page.tsx` | Legado del starter: mentorías, retos y prácticas, no cursos (E-08, DEC-035) | Ya existen retos y oportunidades: decidir si se retira |
 
 Rutas demo antiguas que **no** se deben recrear: `/talent/empresa/santander`, `/talent/perfil/...`, `/beta`.
 

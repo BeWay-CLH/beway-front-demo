@@ -311,18 +311,37 @@ interés (los intereses son las categorías del catálogo). `formatList` (en `li
 
 ---
 
+## Modelos, servicios y fixtures de las fases 03 a 07 y los bloques F y G (2026-11-28)
+
+Un modelo por archivo en `lib/models/`, un servicio en `lib/services/` y su fixture en `data/fixtures/`. Las escrituras devuelven `Simulated`.
+
+| Dominio | Modelo (`lib/models`) · servicio · fixture | Notas |
+|---|---|---|
+| Marcas (fase 03) | `company.ts` ampliado · `companies.ts` · `brands.ts` | 17 fichas de marca con composición y paleta (DEC-060…DEC-062) |
+| Aula (fase 04) | `lesson.ts` (`LessonVM`, `LessonModuleVM`, `ClassroomVM`) · `lessons.ts` · `lessons.ts`, `enrollments.ts` | Progreso solo con inscripción (DEC-046…DEC-048) |
+| Challenges (fase 05) | `challenge.ts` (`ChallengeVM`, `ChallengeDetailVM`, `ProposalDraft`) · `challenges.ts` · `challenges.ts` | Unirse, borrador y "Simular entrega" |
+| Oportunidades (fase 07) | `opportunity.ts` (`OpportunityCardVM`, `OpportunityDetailVM`, `ApplicationInputVM`) · `opportunities.ts` · `opportunities.ts` | Guardadas y candidatura en tres pasos |
+| Mi panel (fase 06) | `dashboard.ts` (`TalentDashboardVM`, `NextStepVM`, `EventVM`) · `dashboard.ts` · `events.ts` | Próximo paso según estado real (DEC-069) |
+| Notificaciones | — (síncrono, BE-075) · `notifications.ts` · `notifications.ts` | Ejemplo de la cabecera |
+| Comunidad | `community.ts` (`CommunityTopicVM`, `CommunityThreadVM`) · `community.ts` · `community.ts` | Respuestas solo en el navegador (DEC-066) |
+| Mensajes | `messages.ts` (`MessageThreadVM`, `MessageThreadDetailVM`) · `messages.ts` · `messages.ts` | Cada persona ve solo los suyos (DEC-067) |
+| Admin F | `editorial.ts`, `survey-admin.ts`, `course-admin.ts` · servicios del mismo nombre · `editorial.ts`, `survey-admin.ts`, `course-admin.ts` | Editores con `scope` (DEC-072) |
+| Admin G | `admin.ts` (`AdminUserVM`, `AdminContentVM`, `CommunityReportVM`, `ClaimVM`, `AdminReportsVM`, `CompanyAuditVM`) · `admin.ts` · `admin.ts` | Moderación separada de publicación (DEC-075) |
+| Company Portal | `company-portal.ts` (`PortalSummaryVM`, `ProposalVM`, `ApplicationsVM`, `TalentVM`, `AmbassadorVM`, `AnalyticsVM`) · `company-portal.ts` (`getPortal*`, todas con el `companyId` de la sesión) · `company-portal.ts` | Analítica, embajadores, propuestas y candidaturas son ejemplo rotulado (DEC-079) |
+| Landing y guía de estilo | — · — · `landing.ts` (`partnerLogos`, `homeStats`, `retos`) | Sustituye a `data/mock.ts` |
+
 ## Dataset simulado
 
 Un solo universo coherente. Los IDs y slugs no cambian entre tickets.
 
 | Entidad | Fixture | Contenido mínimo |
 |---|---|---|
-| Sesión | `mockSession` (hecho) | `usr-lucia-martin`, `lucia-martin`, roles `talent` + `admin` |
+| Sesión | `data/fixtures/accounts.ts` (hecho) | `lucia` (`talent` + `admin`), `marcos` (`talent`, perfil privado) y `elena` (`company`, `companyId: cmp-datalia`) |
 | Usuarios / perfiles | `data/fixtures/profiles.ts` (B-03) | `lucia-martin` público y completo · `marcos-gil` privado · `ana-ruiz` público a medias |
-| Empresas | `data/fixtures/companies.ts` (C-01, hecho) | Las 9 de `mock.ts` con `id: 'cmp-<slug>'` · `cmp-clh` (CLH como empresa) · 1 en `draft` (para el 404) · 1 con `lastReviewedAt` antiguo (desactualizada) |
+| Empresas | `data/fixtures/companies.ts` (C-01, hecho) | Las 9 del mock original (`data/mock.ts`, ya eliminado) con `id: 'cmp-<slug>'` · `cmp-clh` (CLH como empresa) · 1 en `draft` (para el 404) · 1 con `lastReviewedAt` antiguo (desactualizada) |
 | Seguimientos | `data/fixtures/follows.ts` (C-05, hecho) | `lucia-martin` sigue a 3 empresas, incluida `cmp-clh`; `marcos-gil` a ninguna |
 | Encuestas | `data/fixtures/surveys.ts` (E-01, hecho) | 6: `primer-paso-profesional` (CLH, abierta, los 5 tipos de pregunta) · `herramientas-de-datos` (Datalia, en curso con borrador del servidor para Lucía) · `movilidad-en-tu-dia-a-dia` (Metrovía, cerrada y completada por Lucía) · `ia-y-empleo-joven` (Orbital, próxima) · `transporte-compartido` (Vialink, cerrada) · `autoconsumo-en-viviendas` (Nexora, abierta: no elegible para Lucía, elegible para Marcos por su interés en Energía) |
-| Cifras públicas | `data/fixtures/stats.ts` (A-08) | Las 4 de la landing, marcadas como ejemplo |
+| Cifras públicas | `data/fixtures/landing.ts` (`homeStats`) | Las 4 de ejemplo; la bienvenida ya no las pinta (solo la guía de estilo). `PublicStatsVM`/`getPublicStats()` no existen (BE-024) |
 | Cursos | `data/fixtures/courses.ts` (E-04, hecho) | 7 cursos: los 3 formatos, 3 abiertos / 2 próximos / 2 cerrados, con y sin credencial; todos `interest-only` |
 | Credenciales | `data/fixtures/credentials.ts` (E-04, hecho) | 2 para `usr-lucia-martin` (una de un curso de BeWay, otra externa), ninguna para `usr-marcos-gil` (estado vacío) |
 | Cola editorial | `data/fixtures/reviews.ts` (F-04) | 3 envíos de fichas existentes |
@@ -331,7 +350,7 @@ Reglas:
 - Cifras de fixtures marcadas con un comentario `// ejemplo` y nunca presentadas como métricas reales.
 - Sin datos de personas reales; nombres genéricos en español.
 - Sin URLs externas inventadas: `website`, `evidenceUrl` y `enrollment.url` se omiten si no hay una real.
-- Logos generados como SVG en `mock.ts` (los colores hex están **solo** en el fixture, nunca en componentes).
+- Logos generados como SVG en `data/fixtures/logo.ts` (los colores hex están **solo** en el fixture, nunca en componentes).
 
 ## Adapters (cuando exista la API)
 

@@ -28,7 +28,7 @@ Estado: vigente desde 2026-10-22. Cambios a este documento requieren una entrada
   Next 16 cambia APIs: lee `node_modules/next/dist/docs/` antes de usar algo nuevo (ver `AGENTS.md`).
 - `design-system/` es de solo lectura. Los componentes de `@ds` son de cliente.
 - Sin backend ni AWS todavía. Sin fechas nuevas: se avanza por dependencias.
-- Sin lint ni tests configurados (X-01, X-02).
+- Sin ESLint (X-01); `npm run smoke` recorre las rutas (X-02, hecho).
 
 ## 2. Vista general
 
@@ -116,7 +116,7 @@ lib/
 
 data/
 ├─ fixtures/                  accounts, profiles, companies, follows, logo (un archivo por dominio)
-└─ mock.ts                    lo que aún no tiene fixture propio: programas, cifras de la landing, retos
+└─ landing.ts                 socios, cifras de ejemplo y retos de la guía de estilo (`data/mock.ts` ya no existe)
 ```
 
 `lib/models` y `lib/services` existen desde B y C (`profile`, `session`, `company`; `profiles`, `companies`) y D añade `dashboard`
@@ -150,7 +150,7 @@ Reglas:
 
 | Pieza | Hoy (mock) | Producción |
 |---|---|---|
-| Identidad | `mockSession` en `data/mock.ts` | Sesión real (BE-001) |
+| Identidad | `data/fixtures/accounts.ts` (`lib/session.ts`) | Sesión real (BE-001) |
 | Rol | `roles: ['talent','admin']`; `BEWAY_MOCK_ROLES` para probar | Claims del backend |
 | Sin sesión en `/talent/*` | `PageState signed-out` dentro de AuthShell | `proxy.ts` redirige a `/login?next=<ruta>` (B-02) |
 | Sin rol en `/admin/*` | `PageState forbidden` | Igual + el backend rechaza cada operación (BE-003) |
