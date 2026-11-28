@@ -295,3 +295,10 @@
 - Capturas en Chrome headless a 500 px y 1280 px, temas claro y oscuro: shells, 404 de Talent, inicio Admin.
 - **No verificado:** apertura del menú móvil con interacción real; ancho de 360–390 px (Chrome headless no baja de 500 px);
   `BEWAY_MOCK_ROLES` en `npm run dev`.
+
+
+## 2026-11-28 · Fusión de `main` en `demo/frontend-completo`
+
+- Conflictos en 35 archivos (fases 03-07 implementadas dos veces: PR #8 y #11 en `main`; esta rama). Se conservaron **las versiones de esta rama**; de `main` entran los archivos que no chocan (seed `data/seed/`, `lib/seed/`, `docs/frontend/SEED_EMPRESAS.md`, `scripts/check-company-seed.mjs`) y sus decisiones, en DECISIONS.md con el prefijo `main:`.
+- Se eliminaron los componentes de `main` que dependían de sus servicios: `components/brand/`, `ChallengeCards`, `ParticipationCta`, `participation.ts`, `OpportunityGrid`, `SaveLater`, `CompanyTabs`, `SurveyRow`.
+- typecheck y build pasan. No se repitió la prueba de humo completa tras la fusión.

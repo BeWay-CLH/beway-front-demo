@@ -141,3 +141,12 @@ completa y revisar a mano. Los pendientes de backend están en [`BACKEND_INTEGRA
 ## Company Portal
 
 Hecho en demo el 2026-11-28 (`/company/*`, cuenta Elena, BE-068…BE-073, DEC-077…DEC-080). Pendiente: analítica, embajadores, propuestas y candidaturas son ejemplo rotulado (DEC-079) hasta que haya backend; revisión visual manual en claro y oscuro sin hacer (P-4).
+
+
+## Tras la fusión con `main` (2026-11-28)
+
+| # | Pendiente | Causa | Dónde se cierra |
+|---|---|---|---|
+| M-1 | Las 17 fichas no usan el seed de `main` (`data/seed/companies.content.v2.json`, adaptador `lib/seed/`): conservan los fixtures de esta rama. | Se eligieron las versiones de esta rama al fusionar. | Conectar `lib/services/companies.ts` y `data/fixtures/brands.ts` al adaptador del seed (ver `docs/frontend/SEED_EMPRESAS.md`). |
+| M-2 | Numeración DEC-046..063 duplicada entre esta rama y `main`. | Dos líneas de trabajo paralelas. | Renumerar las de `main` si se prefiere; hoy conviven con el prefijo `main:`. |
+| M-3 | Prueba de humo completa no repetida tras la fusión. | Tiempo. | `npm run smoke` con el servidor de producción. |
