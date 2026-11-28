@@ -1,21 +1,32 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button, Field, Input } from '@ds';
+import { AuthCard } from '@/components/shells/AuthShell';
 import { signInAs } from '@/lib/auth-actions';
 import { safeNext } from '@/lib/navigation';
 
 export const metadata: Metadata = { title: 'Iniciar sesión · BeWay' };
 
-/* Acceso de la demo. Los campos de correo y contraseña no tienen "name": no se envían, así que la demo
-   no recibe ni guarda nada de lo que se escribe. Las cuentas de demostración abren el espacio sin credenciales. */
+/* Acceso de la demo (ficha 34). Los campos de correo y contraseña no tienen "name": no viajan en el formulario,
+   así que la demo no recibe ni guarda nada de lo que se escribe. Las cuentas de demostración entran sin credenciales. */
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
   const to = safeNext(next);
 
   return (
-    <div className="mx-auto flex w-full max-w-[28rem] flex-col gap-8 px-4 py-10 md:py-16">
+    <AuthCard
+      aside={
+        <>
+          <p className="max-w-[18ch] font-heading text-h2 text-fg-on-inverse">Conecta tu potencial con lo que viene.</p>
+          <p className="max-w-[40ch] text-fg-on-inverse-muted">
+            Tu perfil, tus certificaciones y las oportunidades de las empresas que te interesan, en un solo sitio.
+          </p>
+        </>
+      }
+    >
       <header className="flex flex-col gap-3">
-        <h1 className="text-h1 font-heading text-fg-heading">Inicia sesión</h1>
+        <p className="text-xs font-semibold uppercase tracking-eyebrow text-fg-muted">Bienvenido</p>
+        <h1 className="text-h2 font-heading text-fg-heading">Qué bueno verte por aquí.</h1>
         <p className="text-fg-muted">En la demo, cualquier correo y contraseña entran como Lucía Martín.</p>
       </header>
 
@@ -38,25 +49,30 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
       </form>
 
-      <section aria-labelledby="demo-accounts" className="flex flex-col gap-4 border-t border-line-subtle pt-8">
-        <h2 id="demo-accounts" className="text-h3 font-heading text-fg-heading">Prueba otras cuentas</h2>
+      <section aria-labelledby="demo-accounts" className="flex flex-col gap-4 border-t border-line-subtle pt-6">
+        <h2 id="demo-accounts" className="text-h3 font-heading text-fg-heading">
+          Cuentas de demostración
+        </h2>
         <p className="text-sm text-fg-muted">
-          Lucía tiene el espacio Talent y Admin CLH. Marcos solo tiene Talent, y su perfil es privado.
+          Solo para la demo: entran sin contraseña. Lucía tiene el espacio Talent y Admin CLH. Marcos solo tiene Talent, y su
+          perfil es privado.
         </p>
-        <form action={signInAs} className="flex flex-col gap-3">
-          <input type="hidden" name="account" value="lucia" />
-          <input type="hidden" name="next" value={to} />
-          <Button type="submit" variant="secondary" fullWidth>
-            Entrar como Lucía Martín
-          </Button>
-        </form>
-        <form action={signInAs} className="flex flex-col gap-3">
-          <input type="hidden" name="account" value="marcos" />
-          <input type="hidden" name="next" value={to} />
-          <Button type="submit" variant="secondary" fullWidth>
-            Entrar como Marcos Gil
-          </Button>
-        </form>
+        <div className="flex flex-col gap-3">
+          <form action={signInAs}>
+            <input type="hidden" name="account" value="lucia" />
+            <input type="hidden" name="next" value={to} />
+            <Button type="submit" variant="secondary" fullWidth>
+              Entrar como Lucía Martín
+            </Button>
+          </form>
+          <form action={signInAs}>
+            <input type="hidden" name="account" value="marcos" />
+            <input type="hidden" name="next" value={to} />
+            <Button type="submit" variant="secondary" fullWidth>
+              Entrar como Marcos Gil
+            </Button>
+          </form>
+        </div>
       </section>
 
       <p className="text-sm text-fg-muted">
@@ -65,6 +81,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           Crear cuenta
         </Link>
       </p>
-    </div>
+    </AuthCard>
   );
 }

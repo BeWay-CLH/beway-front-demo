@@ -15,7 +15,7 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
       <Field label="Correo" htmlFor="fp-email" required>
-        <Input id="fp-email" type="email" autoComplete="email" placeholder="nombre@dominio.com" required />
+        <Input id="fp-email" name="email" type="email" autoComplete="email" placeholder="nombre@dominio.com" required />
       </Field>
       <Button type="submit" size="lg" fullWidth>
         Pedir enlace

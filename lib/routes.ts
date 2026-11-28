@@ -52,9 +52,12 @@ export const talentNav: NavItem[] = [
   { label: 'Miniproyectos', href: '/talent/miniprojects', icon: 'folder-kanban', status: 'live' },
   { label: 'Encuestas', href: '/talent/surveys', icon: 'clipboard-list', status: 'live' },
   { label: 'Oportunidades', href: '/talent/opportunities', icon: 'briefcase', status: 'live' },
+  { label: 'Comunidad', href: '/talent/community', icon: 'messages-square', status: 'live' },
   { label: 'Mi panel', href: talentHome, icon: 'layout-dashboard', status: 'live', side: 'end' },
   { label: 'Mi perfil', href: '/talent/profile', icon: 'user-round', status: 'live', side: 'end', alsoActive: ['/u/:me'] },
   { label: 'Credenciales', href: '/talent/credentials', icon: 'award', status: 'live', side: 'none' },
+  /* Mensajes no es un enlace de cabecera: se llega desde el menú personal (Mi espacio). */
+  { label: 'Mensajes', href: '/talent/messages', icon: 'mail', status: 'live', side: 'none' },
 ];
 
 export const adminNav: NavItem[] = [

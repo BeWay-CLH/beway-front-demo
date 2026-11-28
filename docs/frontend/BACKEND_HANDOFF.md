@@ -35,6 +35,11 @@ Estado de todas: **Pendiente — DTO por definir**, salvo que se indique.
 | BE-023 | Recuperación de contraseña | `/forgot-password` | B |
 | BE-024 | Cifras públicas de la landing | `/` | A-08 |
 | BE-025 | Seguir y dejar de seguir empresas | `/companies/[slug]`, perfil propio, audiencia de encuestas | C |
+| BE-051 | Comunidad: listar y buscar conversaciones, filtrar por empresa | `/talent/community` | G |
+| BE-052 | Comunidad: leer un hilo y publicar una respuesta | `/talent/community/[slug]` | G |
+| BE-053 | Comunidad: denunciar una conversación o una respuesta | `/talent/community/[slug]` | G |
+| BE-054 | Mensajes: bandeja de la persona | `/talent/messages` | G |
+| BE-055 | Mensajes: leer una conversación y enviar un mensaje | `/talent/messages/[id]` | G |
 
 ---
 
@@ -201,3 +206,38 @@ Estado de todas: **Pendiente — DTO por definir**, salvo que se indique.
 - **Uso:** botón en la ficha (C-05), audiencia de encuestas (BE-010), empresas sugeridas en el dashboard (BE-021).
 - **Frontend hoy (C-05):** `setFollowing(companyId, following)` devuelve una simulación; los cambios solo viven en `sessionStorage`.
   "Empresas que sigues" se pinta únicamente para el titular del perfil: el backend no debe devolver esa lista a nadie más.
+
+### BE-051 · Comunidad: listar y buscar
+- Listar las conversaciones de talento, buscar por texto (título, extracto, tema y autor) y filtrar por empresa (`?company=<slug>`). Orden: la más reciente primero.
+- **Necesita:** por conversación, id, slug, título, extracto, tema o empresa, autor (nombre visible), fecha y número de respuestas. Solo empresas publicadas en el filtro y en el tema.
+- **Errores:** empresa inexistente o no publicada: el frontend la ignora. Una empresa sin conversaciones devuelve lista vacía.
+- **Frontend hoy:** `getCommunityTopics({ q, company })` sobre `data/fixtures/community.ts`. Los autores son nombres de ejemplo.
+- **Permisos:** cualquier persona de talento con sesión. No se muestran datos personales reales.
+
+### BE-052 · Comunidad: hilo y responder
+- Leer una conversación con sus respuestas, por slug · publicar una respuesta de texto (≤ 2.000 caracteres).
+- **Necesita:** cuerpo, autor, fecha y respuestas en orden cronológico. Para responder: slug y texto.
+- **Errores:** conversación inexistente (404 dentro del espacio); respuesta vacía o de más de 2.000 caracteres; sesión caducada.
+- **Frontend hoy:** la lectura sale de fixtures. Responder devuelve `Simulated`; la respuesta solo vive en `sessionStorage` (DEC-066).
+- **Permisos:** cualquier persona de talento con sesión. Moderación previa y límite de frecuencia: pendiente de producto.
+
+### BE-053 · Comunidad: denunciar
+- Denunciar una conversación o una respuesta del ejemplo. El frontend envía solo el id del objetivo; el motivo no se pide todavía.
+- **Necesita:** id del objetivo (conversación o respuesta), id de quien denuncia, fecha, y el flujo de moderación que la recoge.
+- **Errores:** objetivo inexistente en la conversación; denuncia repetida (el frontend la muestra como ya denunciada en la visita; el backend decide si es idempotente); denunciar una respuesta propia (el frontend no lo ofrece; el backend debe rechazarlo si llega).
+- **Frontend hoy:** acción simulada que valida que el objetivo exista (DEC-068). Nada llega a moderación.
+- **Permisos:** quien denuncia no ve quién más denunció. Ocultar un contenido denunciado solo tras decisión de moderación: pendiente de producto.
+
+### BE-054 · Mensajes: bandeja
+- Listar las conversaciones de la persona: interlocutor (nombre y organización), asunto, último mensaje, fecha de la última actividad y si hay novedades.
+- **Necesita:** por conversación, id, interlocutor, asunto, último mensaje, fecha y marca de no leído. Quién marca una conversación como leída, y cuándo, lo define el backend: hoy el frontend no lo hace.
+- **Errores:** ninguno. Una bandeja vacía es un estado normal.
+- **Frontend hoy:** `getMessageThreads(userId)` sobre `data/fixtures/messages.ts`. Cada persona ve solo las suyas (DEC-067).
+- **Permisos:** solo la propia persona. El backend nunca devuelve conversaciones ajenas ni cuenta sus novedades a nadie más.
+
+### BE-055 · Mensajes: leer y enviar
+- Leer una conversación propia con sus mensajes · enviar un mensaje de texto (≤ 2.000 caracteres) a una conversación propia.
+- **Necesita:** por mensaje, emisor (la persona o el interlocutor), texto y fecha. Para enviar: id de conversación y texto.
+- **Errores:** conversación ajena o inexistente (404); mensaje vacío o de más de 2.000 caracteres; sesión caducada.
+- **Frontend hoy:** sin adjuntos (la demo no los admite). Enviar devuelve `Simulated`; el mensaje solo vive en `sessionStorage` (DEC-066).
+- **Permisos:** solo la propia persona y el interlocutor de cada conversación. Quién puede iniciar una conversación nueva: pendiente de producto, fuera de G.

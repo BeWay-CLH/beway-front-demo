@@ -423,3 +423,21 @@ con solo dos logros y sin contenido que inventar.
 **Contexto.** La referencia pide dos filas (logo y buscador; navegación), alturas por contexto y la cuenta (menú personal y notificaciones) en ventanas centradas. El DS tenía una fila de 76 px, y `DEC-013` fijaba una sola altura.
 **Decisión.** `NavBar` pasa a dos filas con alturas por contexto (83 y 57 por defecto; 66 y 46 en directorio; 58 en ficha). La cuenta abre dos ventanas de 740 px con el `Dialog` del DS. La navegación de talento sigue el orden de la guía (`lib/routes.ts`). Se mantiene el menú plegable por debajo de lg/md (`DEC-036`) hasta la fase 02, donde la navegación móvil pasa a fila desplazable (ficha 07; cambia `DEC-007`).
 **Consecuencias.** Cambia `DEC-013` (altura única) y se completa `DEC-036`. Pendiente de confirmar la fila móvil en la fase 02.
+
+### DEC-066 · Respuestas y mensajes de la sesión solo en el navegador (bloque G)
+
+**Contexto.** Comunidad y mensajería necesitan que lo que escribe la persona aparezca en el hilo, pero la demo no tiene backend y ninguna escritura es real (DEC-006).
+**Decisión.** Las respuestas en un hilo de comunidad y los mensajes enviados se guardan en `sessionStorage`, por cuenta y conversación (`beway-demo-community-replies:<userId>:<topicId>` y `beway-demo-messages-sent:<userId>:<threadId>`). Se muestran junto a los del ejemplo y se pierden al cerrar la pestaña. Si el almacenamiento está bloqueado, lo enviado se ve igual hasta recargar. Las server actions devuelven siempre `Simulated`.
+**Consecuencias.** Nada llega a otra persona. Cuando existan BE-052 y BE-055, la lectura de la sesión se sustituye por la del backend; la UI no cambia.
+
+### DEC-067 · Mensajes: cada persona ve solo los suyos
+
+**Contexto.** La bandeja y el hilo de mensajes son privados. Un id de conversación ajeno no debe revelar que existe.
+**Decisión.** `getMessageThreads` y `getMessageThread` filtran por el `userId` de la sesión; cualquier otro id da 404 como si no existiera. Marcos Gil tiene la bandeja vacía a propósito, para probar ese estado. El frontend nunca filtra en cliente.
+**Consecuencias.** BE-054 y BE-055 exigen el mismo filtro en el backend. La página de mensajes no muestra cifras de otras personas.
+
+### DEC-068 · Denuncias simuladas; no se denuncian las respuestas propias
+
+**Contexto.** Denunciar es parte de la comunidad, pero no hay equipo de moderación en la demo (DEC-006).
+**Decisión.** Denunciar una conversación o una respuesta del ejemplo es una simulación: confirma la acción y no llega a ningún equipo. La acción exige que el objetivo exista en la conversación (si no, error). Las respuestas que escribe la persona en esta sesión no tienen botón de denuncia. En la misma visita, un contenido denunciado muestra "Denunciada (simulación)" y no se puede volver a denunciar.
+**Consecuencias.** BE-053 necesita flujo de moderación, validación del objetivo y la regla de denuncias repetidas. La UI cambia cuando exista el backend.

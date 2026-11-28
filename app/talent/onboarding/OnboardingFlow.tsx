@@ -14,7 +14,7 @@ import type { AccountSettingsVM, ProfileFormVM, ProfileVisibility } from '@/lib/
 
 const STORAGE_KEY = 'bw-onboarding-draft';
 const STEPS = ['Sobre ti', 'Formación y experiencia', 'Intereses', 'Privacidad'];
-const TITLES = ['Sobre ti', 'Formación y experiencia', 'Intereses', 'Privacidad'];
+const TITLES = ['Sobre ti', 'Lo que estás construyendo.', 'Lo que te mueve.', 'Privacidad'];
 const FINDINGS = [
   'Solo hace falta tu nombre. Lo demás puedes completarlo después.',
   'Todo es opcional. Un solo dato ya da contexto a tu perfil.',
@@ -154,7 +154,7 @@ export function OnboardingFlow({ initial, settings }: { initial: ProfileFormVM; 
     return (
       <div className="mx-auto flex w-full max-w-275 flex-col gap-8 px-4 py-8 md:px-6 md:py-10">
         <header className="flex flex-col gap-3">
-          <h1 className="text-h1 font-heading text-fg-heading">Onboarding completado en la demo</h1>
+          <h1 className="text-h1 font-heading text-fg-heading">Perfil listo en la demo</h1>
           <p className="text-fg-muted">Revisa tu perfil como lo verá otra persona.</p>
         </header>
         <Alert tone="info" title="Simulación">
@@ -174,6 +174,8 @@ export function OnboardingFlow({ initial, settings }: { initial: ProfileFormVM; 
   }
 
   const previewCard = { ...toForm(draft, initial), username: settings.username };
+  /* El nombre es el único dato obligatorio del paso 1: su error va junto al campo, no en el aviso del pie. */
+  const nameError = step === 0 ? error : undefined;
   const completed = Array.from({ length: reached }, (_, i) => i);
 
   return (
@@ -187,7 +189,7 @@ export function OnboardingFlow({ initial, settings }: { initial: ProfileFormVM; 
         <div className="flex flex-col gap-2 md:hidden">
           <p className="text-sm text-fg-muted">{completed.length} de {STEPS.length} secciones completadas</p>
           <div className="h-1.5 w-full rounded-full bg-line-subtle" aria-hidden="true">
-            <div className="h-full rounded-full bg-action-primary" style={{ width: `${(completed.length / STEPS.length) * 100}%` }} />
+            <div className="h-full rounded-full bg-accent-teal" style={{ width: `${(completed.length / STEPS.length) * 100}%` }} />
           </div>
         </div>
         <div className="hidden flex-none md:block">
@@ -205,8 +207,14 @@ export function OnboardingFlow({ initial, settings }: { initial: ProfileFormVM; 
         <div className="flex min-w-0 flex-1 flex-col gap-6 rounded-card border border-line-subtle bg-surface-card p-6">
           {step === 0 ? (
             <>
-              <Field label="Nombre" htmlFor="ob-name" required>
-                <Input id="ob-name" value={draft.displayName} autoComplete="name" onChange={(e) => patch({ displayName: e.target.value })} />
+              <Field label="Nombre" htmlFor="ob-name" required error={nameError}>
+                <Input
+                  id="ob-name"
+                  value={draft.displayName}
+                  invalid={Boolean(nameError)}
+                  autoComplete="name"
+                  onChange={(e) => patch({ displayName: e.target.value })}
+                />
               </Field>
               <Field label="Titular" htmlFor="ob-headline" hint="Por ejemplo: Analista de datos junior.">
                 <Input id="ob-headline" value={draft.headline} onChange={(e) => patch({ headline: e.target.value })} />
@@ -278,19 +286,19 @@ export function OnboardingFlow({ initial, settings }: { initial: ProfileFormVM; 
             </div>
           ) : null}
 
-          {error ? <Alert tone="warning" title="Falta un dato">{error}</Alert> : null}
+          {error && step !== 0 ? <Alert tone="warning" title="Falta un dato">{error}</Alert> : null}
 
           <div className="flex flex-col-reverse gap-3 border-t border-line-subtle pt-6 sm:flex-row sm:justify-between">
             {step > 0 ? (
               <Button type="button" variant="ghost" icon="arrow-left" className="-ml-4" onClick={() => goTo(step - 1)}>
-                Atrás
+                Anterior
               </Button>
             ) : (
               <span />
             )}
             {step < 3 ? (
               <Button type="button" size="lg" iconAfter="arrow-right" onClick={next}>
-                Siguiente
+                Continuar
               </Button>
             ) : (
               <Button type="button" size="lg" disabled={pending} onClick={finish}>

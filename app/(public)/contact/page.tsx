@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Alert } from '@ds';
 import { ContactForm } from './ContactForm';
 
 export const metadata: Metadata = { title: 'Contacto · BeWay' };
@@ -10,7 +11,10 @@ export default function ContactPage() {
         <h1 className="text-h1 font-heading text-fg-heading">Escríbenos</h1>
         <p className="text-fg-muted">Cuéntanos qué necesitas y en qué correo te respondemos.</p>
       </header>
-      <div className="max-w-[40rem]">
+      <div className="flex max-w-[40rem] flex-col gap-6">
+        <Alert tone="info" title="Simulación">
+          Esta página no envía mensajes en la demo. Puedes ver el formulario completo, pero lo que escribas no sale del navegador.
+        </Alert>
         <ContactForm />
       </div>
     </div>

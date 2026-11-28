@@ -42,10 +42,10 @@ export function SurveyInfo({ survey, reason }: { survey: SurveyInfoVM; reason: S
       <Alert tone={notice.tone} title={notice.title}>
         {notice.text}
       </Alert>
-      <div className="grid gap-4 md:grid-cols-12 md:items-start">
+      <div className="flex flex-col gap-4">
         <section
           aria-labelledby="about-title"
-          className="flex flex-col gap-6 rounded-card border border-line-subtle bg-surface-card p-6 md:col-span-7"
+          className="flex flex-col gap-6 rounded-card border border-line-subtle bg-surface-card p-6"
         >
           <h2 id="about-title" className="text-h3 font-heading text-fg-heading">Sobre esta encuesta</h2>
           <p className="text-fg-body">{survey.intro}</p>
@@ -53,7 +53,7 @@ export function SurveyInfo({ survey, reason }: { survey: SurveyInfoVM; reason: S
         </section>
         <section
           aria-labelledby="privacy-title"
-          className="flex flex-col gap-3 rounded-card border border-line-subtle bg-surface-card p-6 md:col-span-5"
+          className="flex flex-col gap-3 rounded-card border border-line-subtle bg-surface-card p-6"
         >
           <h2 id="privacy-title" className="text-h3 font-heading text-fg-heading">Quién verá las respuestas</h2>
           <p className="text-fg-body">{survey.privacyNote}</p>

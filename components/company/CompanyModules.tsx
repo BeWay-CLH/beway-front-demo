@@ -1,8 +1,10 @@
-import { Icon } from '@ds';
+import Link from 'next/link';
+import { Button, Icon } from '@ds';
 import { formatDate } from '@/lib/format';
-import type { CompanyModuleItemVM, CompanyModuleVM, SourceVM } from '@/lib/models/company';
+import type { CompanyModuleItemVM, CompanySectionKind, CompanySectionVM, SourceVM } from '@/lib/models/company';
 
-/* Una vista por tipo de módulo de la ficha (DEC-020). Los módulos vacíos no llegan: el servicio los quita. */
+/* Una vista por tipo de módulo de la ficha (DEC-020). Los módulos vacíos no llegan: el servicio los quita, salvo los
+   `pending`, que se ven como "Próximamente" sin enlace (DEC-062). */
 
 const rowBase = 'flex flex-col gap-1 border-t border-line-subtle py-4 first:border-t-0 first:pt-0 last:pb-0';
 
@@ -22,7 +24,7 @@ function Items({ items }: { items: CompanyModuleItemVM[] }) {
   );
 }
 
-function SummaryView({ module }: { module: CompanyModuleVM }) {
+function SummaryView({ module }: { module: CompanySectionVM }) {
   return (
     <div className="flex flex-col gap-6">
       {module.body ? <p className="max-w-[68ch] text-fg-body">{module.body}</p> : null}
@@ -40,7 +42,7 @@ function SummaryView({ module }: { module: CompanyModuleVM }) {
   );
 }
 
-function CultureView({ module }: { module: CompanyModuleVM }) {
+function CultureView({ module }: { module: CompanySectionVM }) {
   return (
     <div className="flex flex-col gap-6">
       {module.body ? <p className="max-w-[68ch] text-fg-body">{module.body}</p> : null}
@@ -59,7 +61,7 @@ function CultureView({ module }: { module: CompanyModuleVM }) {
   );
 }
 
-function LocationsView({ module }: { module: CompanyModuleVM }) {
+function LocationsView({ module }: { module: CompanySectionVM }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
       {(module.items ?? []).map((it) => (
@@ -75,7 +77,7 @@ function LocationsView({ module }: { module: CompanyModuleVM }) {
   );
 }
 
-function ListView({ module }: { module: CompanyModuleVM }) {
+function ListView({ module }: { module: CompanySectionVM }) {
   return (
     <div className="flex flex-col gap-6">
       {module.body ? <p className="max-w-[68ch] text-fg-body">{module.body}</p> : null}
@@ -84,7 +86,24 @@ function ListView({ module }: { module: CompanyModuleVM }) {
   );
 }
 
-export function ModuleView({ module }: { module: CompanyModuleVM }) {
+/* Texto del enlace a cada catálogo filtrado por la empresa (?company=<slug>). */
+const CATALOG_CTA: Partial<Record<CompanySectionKind, string>> = {
+  courses: 'Ver certificaciones',
+  challenges: 'Ver challenges',
+  miniprojects: 'Ver miniproyectos',
+  opportunities: 'Ver oportunidades',
+  surveys: 'Ver encuestas',
+};
+
+export function ModuleView({ module }: { module: CompanySectionVM }) {
+  if (module.pending) return <p className="rounded-card border border-line-subtle p-5 text-fg-muted">Próximamente</p>;
+  if (module.href) {
+    return (
+      <Button as={Link} href={module.href} variant="secondary" icon="arrow-right" className="w-fit">
+        {CATALOG_CTA[module.kind]}
+      </Button>
+    );
+  }
   switch (module.kind) {
     case 'summary':
       return <SummaryView module={module} />;
@@ -95,6 +114,21 @@ export function ModuleView({ module }: { module: CompanyModuleVM }) {
     default:
       return <ListView module={module} />;
   }
+}
+
+/* Bloque anclado de la ficha continua (DEC-060). `scroll-mt-20` deja por encima la cabecera exterior de 58 px. */
+export function ModuleSection({ module, sources, branded }: { module: CompanySectionVM; sources: SourceVM[]; branded?: boolean }) {
+  const cited = module.sourceIds?.map((id) => sources.find((s) => s.id === id)?.label).filter(Boolean) ?? [];
+  return (
+    <section id={module.kind} aria-labelledby={`${module.kind}-title`} className="flex scroll-mt-20 flex-col gap-6 border-t border-line-subtle pt-8">
+      <h2 id={`${module.kind}-title`} className="text-h3 text-fg-heading" style={{ fontFamily: 'var(--brand-display)' }}>
+        {branded ? <span aria-hidden="true" className="mb-3 block h-1 w-10 rounded-control" style={{ background: 'var(--brand-cta)' }} /> : null}
+        {module.title}
+      </h2>
+      <ModuleView module={module} />
+      {cited.length > 0 ? <p className="text-sm text-fg-muted">Fuente: {cited.join(', ')}.</p> : null}
+    </section>
+  );
 }
 
 export function SourcesView({ sources }: { sources: SourceVM[] }) {
@@ -115,5 +149,16 @@ export function SourcesView({ sources }: { sources: SourceVM[] }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+export function SourcesSection({ sources }: { sources: SourceVM[] }) {
+  return (
+    <section id="sources" aria-labelledby="sources-title" className="flex scroll-mt-20 flex-col gap-6 border-t border-line-subtle pt-8">
+      <h2 id="sources-title" className="text-h3 text-fg-heading" style={{ fontFamily: 'var(--brand-display)' }}>
+        Fuentes
+      </h2>
+      <SourcesView sources={sources} />
+    </section>
   );
 }

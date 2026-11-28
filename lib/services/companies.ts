@@ -1,6 +1,8 @@
 import { companyRecords } from '@/data/fixtures/companies';
+import { challengeRecords } from '@/data/fixtures/challenges';
 import { courseRecords } from '@/data/fixtures/courses';
 import { followsByUser } from '@/data/fixtures/follows';
+import { opportunityRecords } from '@/data/fixtures/opportunities';
 import { surveyRecords } from '@/data/fixtures/surveys';
 import type { Simulated } from '@/lib/models/common';
 import type {
@@ -9,6 +11,8 @@ import type {
   CompanyDetailVM,
   CompanyFilter,
   CompanyMetricVM,
+  CompanySectionKind,
+  CompanySectionVM,
   CompanyPageVM,
   CompanyRecord,
   CompanyRefVM,
@@ -75,8 +79,44 @@ export async function getFollowingIds(viewerId?: string): Promise<string[]> {
   return viewerId ? (followsByUser[viewerId] ?? []) : [];
 }
 
-/* El módulo sin contenido no llega (criterio de C-02): ni cuerpo ni elementos. */
-const hasContent = (m: CompanyRecord['modules'][number]) => Boolean(m.body) || (m.items?.length ?? 0) > 0;
+/* El módulo sin contenido no llega (criterio de C-02): ni cuerpo ni elementos. Los `pending` sí llegan, como "Próximamente". */
+const hasContent = (m: Pick<CompanySectionVM, 'body' | 'items'>) => Boolean(m.body) || (m.items?.length ?? 0) > 0;
+
+/* Catálogos que se filtran por empresa (?company=<slug>). El enlace sale del tipo y del slug, nunca del fixture. */
+const CATALOG_PATH: Partial<Record<CompanySectionKind, string>> = {
+  courses: 'courses',
+  challenges: 'challenges',
+  miniprojects: 'miniprojects',
+  opportunities: 'opportunities',
+  surveys: 'surveys',
+};
+
+/* Registros reales de cada catálogo para la empresa (mismos criterios que `metricsFor`). */
+function catalogCount(r: CompanyRecord, kind: CompanySectionKind): number {
+  switch (kind) {
+    case 'courses':
+      return courseRecords.filter((c) => c.provider === r.name).length;
+    case 'challenges':
+      return challengeRecords.filter((c) => c.companyId === r.id && c.kind === 'challenge').length;
+    case 'miniprojects':
+      return challengeRecords.filter((c) => c.companyId === r.id && c.kind === 'miniproject').length;
+    case 'opportunities':
+      return opportunityRecords.filter((o) => o.companyId === r.id).length;
+    case 'surveys':
+      return surveyRecords.filter((s) => s.publisherId === r.id).length;
+    default:
+      return 0;
+  }
+}
+
+/* Sin registros en el catálogo, el bloque es "Próximamente" sin enlace (DEC-062). */
+const withCatalog = (r: CompanyRecord) => (m: CompanySectionVM): CompanySectionVM => {
+  const path = CATALOG_PATH[m.kind];
+  if (!path) return m;
+  return catalogCount(r, m.kind) > 0
+    ? { ...m, pending: false, href: `/talent/${path}?company=${r.slug}` }
+    : { ...m, pending: true, href: undefined };
+};
 
 export function isStale(lastReviewedAt: string, now = new Date()): boolean {
   const reviewed = new Date(`${lastReviewedAt}T00:00:00Z`).getTime();
@@ -121,6 +161,9 @@ export async function getCompanyBySlug(slug: string, viewerId?: string, now = ne
     website: r.website,
     isFollowing: viewerId ? (followsByUser[viewerId] ?? []).includes(r.id) : false,
     modules: r.modules.filter(hasContent),
+    sections: r.sections?.map(withCatalog(r)).filter((m) => m.pending || m.href || hasContent(m)),
+    brand: r.brand,
+    localMenu: r.localMenu,
     sources: r.sources,
     lastReviewedAt: r.lastReviewedAt,
     isStale: isStale(r.lastReviewedAt, now),

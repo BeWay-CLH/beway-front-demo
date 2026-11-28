@@ -49,7 +49,10 @@ Para presentar la demo, la `DemoBar` enlaza el inicio de cada espacio: `/`, `/ta
 | `/talent/challenges` | Retos | LATER | — | G | Sesión Talent |
 | `/talent/challenges/[slug]` | Reto | LATER | — | G | Sesión Talent |
 | `/talent/challenges/[slug]/submit` | Envío de propuesta | LATER | — | G | Participante habilitado |
-| `/talent/community` | Comunidad | LATER | — | G | Sesión Talent |
+| `/talent/community` | Comunidad: lista, buscador y empresa (`?q=&company=`) | LATER | Hecha (simulación) | G (BE-051) | Sesión Talent |
+| `/talent/community/[slug]` | Conversación: hilo, responder y denunciar (simulación) | LATER | Hecha (simulación; 404 si no existe) | G (BE-052, BE-053) | Sesión Talent |
+| `/talent/messages` | Bandeja de mensajes (solo los de la propia persona) | LATER | Hecha (simulación) | G (BE-054) | Sesión Talent |
+| `/talent/messages/[id]` | Conversación de mensajes: leer y enviar (simulación) | LATER | Hecha (simulación; 404 si no es suya) | G (BE-055) | Sesión Talent |
 | `/talent/*` sin pantalla | 404 dentro del shell | — | Hecha | A-05 | Sesión Talent |
 
 **Cursos ≠ credenciales** (DEC-010). `/talent/courses` son programas que se descubren o cursan; `/talent/credentials`
@@ -127,4 +130,5 @@ Rutas demo antiguas que **no** se deben recrear: `/talent/empresa/santander`, `/
 - Sin sesión en `/talent/*`: hoy `PageState signed-out`; con `/login`, redirección a `/login?next=<ruta>` validando que `next` sea interna.
 - Sin rol en Company/Admin: `PageState forbidden`. Nunca basta con ocultar el menú.
 - `/talent/profile` resuelve el username de la sesión, nunca de un parámetro.
-- Mensajería: **sin ruta** hasta el final de G.
+- Mensajería: `/talent/messages` y `/talent/messages/[id]` existen en la demo (bloque G, simulación). Se llega desde el menú personal (Mi espacio), no desde la cabecera. Enviar y denunciar no llegan a nadie (DEC-006).
+- Comunidad: `/talent/community` está en la cabecera de talento. Los filtros de empresa aceptan cualquier empresa publicada; una sin conversaciones da la lista vacía.

@@ -5,12 +5,20 @@ export type CourseFormat = 'online' | 'hybrid' | 'in-person';
 export type CourseStatus = 'open' | 'upcoming' | 'closed';
 export type CourseLevel = 'intro' | 'intermediate' | 'advanced';
 
+/* Color de marca de la portada (artwork `brand-*`). Un token por curso, nunca un hex en el componente. */
+export type CourseCover = 'dark' | 'navy' | 'navy-600' | 'navy-400';
+
 export type CourseSummaryVM = {
   id: string;
   slug: string;
   title: string;
   summary: string;
   provider: string;
+  /* Slug de la empresa en el directorio; `null` si el programa no es de una empresa publicada. */
+  companySlug: string | null;
+  /* Logo de la empresa publicada; sin él la portada muestra solo el nombre. */
+  logo?: string;
+  cover: CourseCover;
   format: CourseFormat;
   /* "8 semanas": texto ya escrito, no se calcula. */
   durationLabel: string;
@@ -31,7 +39,22 @@ export type CourseDetailVM = CourseSummaryVM & {
   enrollment: { kind: 'interest-only' } | { kind: 'external'; url: string };
 };
 
-export type CourseFilter = { format?: CourseFormat; status?: CourseStatus };
+/* Progreso real de una persona inscrita (DEC-046). Solo existe con inscripción; `completedIds` son los bloques
+   marcados en servidor. Los marcados en esta sesión se suman en el cliente. */
+export type CourseProgressVM = { total: number; completedIds: string[] };
+
+export type CourseCardVM = CourseSummaryVM & { progress?: CourseProgressVM };
+
+export type CourseFilter = {
+  format?: CourseFormat;
+  status?: CourseStatus;
+  /* Slug de empresa (`?company=`). */
+  company?: string;
+  /* Búsqueda libre sobre título, resumen y empresa. */
+  q?: string;
+};
+
+export type CourseCompanyVM = { slug: string; name: string };
 
 /* Emisor y fecha, sin sello de "verificada" (DEC-021). */
 export type CredentialVM = {

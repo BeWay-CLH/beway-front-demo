@@ -1,23 +1,41 @@
 import type { Metadata } from 'next';
-import { InProgressScreen } from '@/components/InProgressScreen';
+import { notFound } from 'next/navigation';
+import { ApplicationFlow } from '@/components/apply/ApplicationFlow';
+import { requireSession } from '@/lib/session';
+import { getOpportunityBySlug } from '@/lib/services/opportunities';
+import { getAccountSettings, getProfileForm } from '@/lib/services/profiles';
 
 export const metadata: Metadata = { title: 'Candidatura · BeWay', robots: { index: false } };
 
-/* Candidatura en tres pasos (fichas 29 y 30). En proceso (D5). No envía nada: no existe endpoint de candidatura. */
+/* Candidatura (fichas 29 y 30). Lee el perfil y su visibilidad (solo lectura) y pasa al cliente solo lo que muestra el paso 1.
+   Un slug que no existe da 404. El ancho lo fija el flujo. */
 export default async function ApplyPage({ params }: { params: Promise<{ slug: string }> }) {
-  await params;
+  const { slug } = await params;
+  const session = await requireSession();
+  const [opportunity, profile, settings] = await Promise.all([
+    getOpportunityBySlug(slug),
+    getProfileForm(session.userId),
+    getAccountSettings(session.userId),
+  ]);
+  if (!opportunity) notFound();
+
   return (
-    <InProgressScreen
-      eyebrow="Candidatura"
-      title="Tu candidatura."
-      description="Tres pasos: tu perfil, tu motivación y la revisión. Aquí se completará la candidatura."
-      expects={[
-        'Tu perfil y el CV que elijas',
-        'Tu motivación y tu portfolio',
-        'Una revisión antes de enviar',
-      ]}
-      backHref="/talent/opportunities"
-      backLabel="Volver a oportunidades"
-    />
+    <div className="mx-auto flex w-full flex-col px-4 py-8 md:px-6 md:py-10">
+      <ApplicationFlow
+        userId={session.userId}
+        opportunity={opportunity}
+        profile={
+          profile
+            ? {
+                displayName: profile.displayName,
+                headline: profile.headline ?? '',
+                experienceCount: profile.experience.length,
+                skillsCount: profile.skills.length,
+              }
+            : null
+        }
+        isPrivate={settings?.visibility === 'private'}
+      />
+    </div>
   );
 }

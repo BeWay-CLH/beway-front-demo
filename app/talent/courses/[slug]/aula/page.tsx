@@ -1,27 +1,72 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { InProgressScreen } from '@/components/InProgressScreen';
+import { Breadcrumbs } from '@ds';
+import { Classroom } from '@/components/course/aula/Classroom';
+import { NavButton } from '@/components/NavButton';
+import { PageState } from '@/components/PageState';
+import { talentHome } from '@/lib/routes';
+import { requireSession } from '@/lib/session';
 import { getCourseBySlug } from '@/lib/services/courses';
+import { getCourseCredential } from '@/lib/services/credentials';
+import { getClassroom } from '@/lib/services/lessons';
 
 export const metadata: Metadata = { title: 'Aula · BeWay', robots: { index: false } };
 
-/* Aula del curso (ficha 14). En proceso (D5): sin módulos ni progreso reales. Solo existe si el curso existe. */
-export default async function ClassroomPage({ params }: { params: Promise<{ slug: string }> }) {
+type Search = Record<string, string | string[] | undefined>;
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+/* Aula del curso (fichas 14 y 15). Solo para quien está inscrita: si no, lo explica y lleva al detalle. `?vista=evaluacion`
+   abre la evaluación y acreditación, que es a donde lleva "Ver certificación". */
+export default async function ClassroomPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Search>;
+}) {
   const { slug } = await params;
+  const search = await searchParams;
+  const session = await requireSession();
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
+  const classroom = await getClassroom(session.userId, slug);
+  const enrolled = classroom.progress !== undefined && classroom.modules.length > 0;
+  const view = first(search.vista) === 'evaluacion' ? 'evaluacion' : 'bloques';
+  const credential = enrolled ? await getCourseCredential(session.userId, slug) : null;
+
   return (
-    <InProgressScreen
-      eyebrow={`Aula · ${course.title}`}
-      title="Aula del curso."
-      description="Módulos a la izquierda y contenido a la derecha. Aquí se seguirá el curso, bloque a bloque."
-      expects={[
-        'Índice de módulos con tu progreso',
-        'Reproductor y recursos de cada bloque',
-        'Evaluación al completar los bloques',
-      ]}
-      backHref={`/talent/courses/${slug}`}
-      backLabel="Volver al curso"
-    />
+    <div className="mx-auto flex w-full max-w-275 flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
+      <Breadcrumbs
+        aria-label="Ruta de navegación"
+        items={[
+          { label: 'Inicio', href: talentHome },
+          { label: 'Certificaciones', href: '/talent/courses' },
+          { label: course.title, href: `/talent/courses/${slug}` },
+          { label: 'Aula' },
+        ]}
+      />
+      {enrolled ? (
+        <Classroom
+          userId={session.userId}
+          displayName={session.displayName}
+          course={course}
+          modules={classroom.modules}
+          progress={classroom.progress}
+          initialView={view}
+          credential={credential}
+        />
+      ) : (
+        <PageState
+          kind="forbidden"
+          title="Esta aula es para quien está inscrito."
+          description="Todavía no tienes este programa en marcha. En su ficha verás qué incluye y cómo empezar."
+          action={
+            <NavButton href={`/talent/courses/${slug}`} variant="outline" iconAfter="arrow-right">
+              Ver el curso
+            </NavButton>
+          }
+        />
+      )}
+    </div>
   );
 }

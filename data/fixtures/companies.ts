@@ -1,4 +1,5 @@
 import type { CompanyModuleItemVM, CompanyModuleVM, CompanyRecord, CompanyStatVM, SourceVM } from '@/lib/models/company';
+import { brandRecords } from './brands';
 import { logo } from './logo';
 
 /* Fichas de empresa de ejemplo (C-01). Todo el contenido, cifras incluidas, es ficticio: la demo lo rotula
@@ -54,7 +55,7 @@ const locations = (items: CompanyModuleItemVM[], sourceIds: string[]): CompanyMo
   sourceIds,
 });
 
-export const companyRecords: CompanyRecord[] = [
+const genericRecords: CompanyRecord[] = [
   {
     id: 'cmp-metrovia',
     slug: 'metrovia',
@@ -421,3 +422,6 @@ export const companyRecords: CompanyRecord[] = [
     sources: [source('bri-web', 'Sitio web corporativo de Brisa Salud', '2026-10-20')],
   },
 ];
+
+/* Las 11 fichas genéricas (demo) y las 17 marcas (fase 03, DEC-060). Brisa Salud queda en borrador. */
+export const companyRecords: CompanyRecord[] = [...genericRecords, ...brandRecords];

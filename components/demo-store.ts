@@ -54,3 +54,14 @@ export function useStored<T>(key?: string): T | undefined {
   );
   return useMemo(() => parseStored<T>(raw), [raw]);
 }
+
+/* Lista guardada en `key`; vacía si no hay nada. */
+export function useStoredList<T>(key: string): T[] {
+  return useStored<T[]>(key) ?? [];
+}
+
+/* Añade un elemento al final de la lista guardada en `key`. */
+export function appendStored<T>(key: string, item: T) {
+  const current = parseStored<T[]>(readStored(key)) ?? [];
+  writeStored(key, [...current, item]);
+}

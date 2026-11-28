@@ -1,20 +1,45 @@
 import type { Metadata } from 'next';
-import { InProgressScreen } from '@/components/InProgressScreen';
+import { ChallengeCatalog } from '@/components/challenge/ChallengeCatalog';
+import { requireSession } from '@/lib/session';
+import { getCompanyRefs } from '@/lib/services/companies';
+import { getChallenges } from '@/lib/services/challenges';
 
 export const metadata: Metadata = { title: 'Challenges · BeWay', robots: { index: false } };
 
-/* Catálogo de challenges (ficha 16). En proceso (D5): sin modelo ni datos todavía. */
-export default function ChallengesPage() {
+type Search = Record<string, string | string[] | undefined>;
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+/* Catálogo de challenges (ficha 16). La búsqueda y la empresa viven en la URL (?q=&company=) y se resuelven aquí, en servidor.
+   La empresa se valida contra las publicadas: si existe, filtra aunque no tenga challenges (sale la plantilla vacía); si no
+   existe, se ignora. Las fichas de empresa enlazan con ?company=<slug>. */
+export default async function ChallengesPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const session = await requireSession();
+  const search = await searchParams;
+  const q = first(search.q)?.trim() ?? '';
+  const requested = first(search.company);
+  const company = Object.values(await getCompanyRefs()).find((c) => c.slug === requested);
+
+  const all = await getChallenges({ kind: 'challenge', userId: session.userId });
+  const shown = await getChallenges({ kind: 'challenge', q, companySlug: company?.slug, userId: session.userId });
+  const open = all.filter((c) => c.status === 'open').length;
+
   return (
-    <InProgressScreen
-      eyebrow="Challenges"
-      title="Tu talento se demuestra."
-      description="Retos que las empresas plantean, con un briefing claro, una propuesta y una revisión. Aquí verás el catálogo."
-      expects={[
-        'Challenges de cada empresa, con su sector y su plazo',
-        'Briefing, entregables y cómo se revisan',
-        'Tu propuesta, guardada como borrador',
-      ]}
-    />
+    <div className="mx-auto flex w-full max-w-275 flex-col gap-8 px-4 py-8 md:px-6 md:py-10">
+      <header className="flex flex-col gap-3">
+        <h1 className="font-heading text-h2 text-fg-heading md:text-h1">Tu talento se demuestra.</h1>
+        <p className="text-fg-muted">Cada challenge lo plantea una empresa con un briefing claro.</p>
+      </header>
+
+      <ChallengeCatalog
+        kind="challenge"
+        items={shown}
+        total={all.length}
+        allItems={all}
+        company={company}
+        q={q}
+        context={open === 1 ? 'Hay 1 challenge abierto.' : `Hay ${open} challenges abiertos.`}
+        userId={session.userId}
+      />
+    </div>
   );
 }

@@ -28,12 +28,17 @@ export type SurveySummaryVM = {
 
 export type OptionVM = { value: string; label: string };
 
-export type SurveyQuestionVM =
-  | { id: string; type: 'single'; prompt: string; required: boolean; options: OptionVM[] }
-  | { id: string; type: 'multiple'; prompt: string; required: boolean; options: OptionVM[]; max?: number }
-  | { id: string; type: 'scale'; prompt: string; required: boolean; max: 5 | 7 | 10; minLabel: string; maxLabel: string }
-  | { id: string; type: 'short-text'; prompt: string; required: boolean; maxLength: number }
-  | { id: string; type: 'long-text'; prompt: string; required: boolean; maxLength: number };
+/* `help` es la ayuda opcional bajo el enunciado (BE-040, ficha 32). */
+type SurveyQuestionBase = { id: string; prompt: string; help?: string; required: boolean };
+
+export type SurveyQuestionVM = SurveyQuestionBase &
+  (
+    | { type: 'single'; options: OptionVM[] }
+    | { type: 'multiple'; options: OptionVM[]; max?: number }
+    | { type: 'scale'; max: 5 | 7 | 10; minLabel: string; maxLabel: string }
+    | { type: 'short-text'; maxLength: number }
+    | { type: 'long-text'; maxLength: number }
+  );
 
 export type SurveySectionVM = { id: string; title: string; description?: string; questions: SurveyQuestionVM[] };
 
@@ -51,6 +56,9 @@ export type SurveyDetailVM = SurveyInfoVM & {
 };
 
 export type SurveyInfoReason = 'not-eligible' | 'upcoming' | 'closed' | 'completed';
+
+/* Filtros de la galería (?q= y ?company=, BE-041). Solo deciden qué tarjetas se ven: no cambian ningún estado. */
+export type SurveyFilter = { q?: string; company?: string };
 
 export type SurveyPageVM =
   | { kind: 'answer'; survey: SurveyDetailVM }
