@@ -47,7 +47,7 @@ export function AppHeader({
   const directory = pathname === '/companies';
   const bar = directory
     ? { height: 66, cls: 'max-md:h-[60px]! max-md:px-4!' }
-    : { height: 83, cls: 'max-md:px-4!' };
+    : { height: 83, cls: 'max-md:px-4! max-md:gap-3!' };
   const nav = directory
     ? { height: 46, cls: 'max-md:h-11! max-md:px-4!' }
     : { height: 57, cls: 'max-md:h-11! max-md:px-4!' };
