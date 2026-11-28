@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Capturas de página completa para las puertas de fase de las correcciones visuales (decisión D8).
    Uso:
-     node scripts/capturas.mjs <url-base> <carpeta-salida> [--session=lucia|marcos] [--themes=light,dark]
+     node scripts/capturas.mjs <url-base> <carpeta-salida> [--session=lucia|marcos|elena] [--themes=light,dark]
                                [--sizes=1440x900,768x1024,390x844] <ruta> [<ruta>...]
    Ejemplo:
      node scripts/capturas.mjs http://localhost:3000 docs/correcciones-visuales/capturas/01 /companies /talent/dashboard --session=lucia
@@ -28,7 +28,7 @@ for (const arg of rest) {
   else routes.push(arg);
 }
 
-const SESSION_ACCOUNTS = new Set(['lucia', 'marcos']);
+const SESSION_ACCOUNTS = new Set(['lucia', 'marcos', 'elena']);
 if (opts.session && !SESSION_ACCOUNTS.has(opts.session)) {
   console.error(`Cuenta de demo desconocida: ${opts.session}`);
   process.exit(2);

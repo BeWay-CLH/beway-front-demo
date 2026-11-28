@@ -4,6 +4,7 @@ import type {
   Eligibility,
   SurveyAnswersVM,
   SurveyDetailVM,
+  SurveyFilter,
   SurveyInfoReason,
   SurveyInfoVM,
   SurveyPageVM,
@@ -50,7 +51,16 @@ function toSummary(r: SurveyRecord, publisher: CompanyRefVM, audience: Audience,
   };
 }
 
-/* Encuestas con la elegibilidad y la participación de la persona (BE-010). */
+/* Minúsculas y sin tildes, para que "energia" encuentre "Energía". */
+const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+export const matches = (s: SurveySummaryVM, filter: SurveyFilter) =>
+  (!filter.company || s.publisher.slug === filter.company) &&
+  (!filter.q || fold(`${s.title} ${s.summary} ${s.publisher.name}`).includes(fold(filter.q)));
+
+/* Todas las encuestas con la elegibilidad y la participación de la persona (BE-010). El filtro se aplica después con `matches`,
+   así que nunca cambia un estado (DEC-016). shortcut: el filtro corre en memoria sobre la lista completa; con API pasa al
+   servidor (BE-041) sin cambiar esta firma. */
 export async function getSurveys(userId: string): Promise<SurveySummaryVM[]> {
   const [refs, audience] = await Promise.all([getCompanyRefs(), audienceOf(userId)]);
   return surveyRecords.flatMap((r) => {

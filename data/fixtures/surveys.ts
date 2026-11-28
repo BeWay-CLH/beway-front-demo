@@ -42,6 +42,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-momento',
             type: 'single',
             prompt: '¿En qué punto de tu camino estás?',
+            help: 'Elige la etapa en la que estás ahora, aunque sea provisional.',
             required: true,
             options: [
               { value: 'estudiando', label: 'Estudiando' },
@@ -54,6 +55,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-practicar',
             type: 'multiple',
             prompt: '¿Qué te gustaría practicar antes de tu primer empleo?',
+            help: 'Piensa en lo que quieres reforzar, no en lo que ya dominas.',
             required: true,
             max: 3,
             options: [
@@ -74,6 +76,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-experiencia',
             type: 'scale',
             prompt: '¿Cuánto te preocupa no tener experiencia previa?',
+            help: 'Del 1 al 5: 1 es nada y 5, mucho.',
             required: true,
             max: 5,
             minLabel: 'Nada',
@@ -83,6 +86,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-apoyo',
             type: 'single',
             prompt: '¿Qué te ayudaría más ahora mismo?',
+            help: 'Piensa en los próximos meses, no en los próximos años.',
             required: true,
             options: [
               { value: 'mentoria', label: 'Una mentoría' },
@@ -102,6 +106,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-sector',
             type: 'short-text',
             prompt: '¿En qué sector te gustaría empezar?',
+            help: 'Con una palabra basta.',
             required: false,
             maxLength: 80,
           },
@@ -109,6 +114,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-freno',
             type: 'long-text',
             prompt: '¿Qué te frena hoy para dar el primer paso?',
+            help: 'Cuéntalo con tus palabras.',
             required: false,
             maxLength: 500,
           },
@@ -146,6 +152,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-herramientas',
             type: 'multiple',
             prompt: '¿Qué herramientas has usado en el último año?',
+            help: 'Marca todas las que hayas usado, aunque fuera una sola vez.',
             required: true,
             options: [
               { value: 'sql', label: 'SQL' },
@@ -159,6 +166,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-nivel-sql',
             type: 'scale',
             prompt: '¿Cómo valoras tu nivel de SQL?',
+            help: 'Del 1 al 5: 1 es empezar de cero y 5, escribir consultas complejas sin ayuda.',
             required: true,
             max: 5,
             minLabel: 'Empiezo',
@@ -174,6 +182,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-faltan',
             type: 'single',
             prompt: '¿Qué te frena más para trabajar con datos?',
+            help: 'Elige la barrera que más pesa hoy.',
             required: true,
             options: [
               { value: 'practica', label: 'Falta de práctica con datos reales' },
@@ -185,6 +194,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-proyecto',
             type: 'long-text',
             prompt: 'Si pudieras elegir un proyecto de datos, ¿cuál sería?',
+            help: 'Opcional. Una frase basta.',
             required: false,
             maxLength: 400,
           },
@@ -219,6 +229,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-medio',
             type: 'single',
             prompt: '¿Cómo te desplazas casi todos los días?',
+            help: 'Piensa en tu trayecto habitual, no en el que haces de vez en cuando.',
             required: true,
             options: [
               { value: 'publico', label: 'Transporte público' },
@@ -231,6 +242,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-cambio',
             type: 'single',
             prompt: '¿Qué mejorarías primero?',
+            help: 'Elige una sola opción.',
             required: true,
             options: [
               { value: 'frecuencia', label: 'La frecuencia de paso' },
@@ -269,6 +281,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-uso-ia',
             type: 'single',
             prompt: '¿Usas herramientas de IA para estudiar o trabajar?',
+            help: 'Cuenta lo que haces de verdad, no lo que crees que deberías hacer.',
             required: true,
             options: [
               { value: 'a-diario', label: 'A diario' },
@@ -280,6 +293,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-confianza',
             type: 'scale',
             prompt: '¿Cuánto te fías de lo que responde una herramienta de IA?',
+            help: 'Del 1 al 5: 1 es nada y 5, totalmente.',
             required: true,
             max: 5,
             minLabel: 'Nada',
@@ -289,6 +303,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-preocupacion',
             type: 'long-text',
             prompt: '¿Qué es lo que más te preocupa de la IA en el trabajo?',
+            help: 'Opcional. Cuéntalo con tus palabras.',
             required: false,
             maxLength: 400,
           },
@@ -322,6 +337,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-frecuencia',
             type: 'single',
             prompt: '¿Cada cuánto viajas entre ciudades?',
+            help: 'Piensa en los últimos tres meses.',
             required: true,
             options: [
               { value: 'semanal', label: 'Cada semana' },
@@ -333,6 +349,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-precio',
             type: 'single',
             prompt: '¿Cuánto pagarías por un trayecto compartido de 150 km?',
+            help: 'Por persona y por trayecto, con el coche lleno.',
             required: true,
             options: [
               { value: 'hasta-8', label: 'Hasta 8 €' },
@@ -344,6 +361,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-equipaje',
             type: 'multiple',
             prompt: '¿Qué llevarías normalmente?',
+            help: 'Opcional. Marca lo que suela acompañarte.',
             required: false,
             options: [
               { value: 'mochila', label: 'Mochila' },
@@ -382,6 +400,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-conocimiento',
             type: 'scale',
             prompt: '¿Cuánto sabes de autoconsumo solar?',
+            help: 'Del 1 al 5: 1 es nada y 5, mucho.',
             required: true,
             max: 5,
             minLabel: 'Nada',
@@ -391,6 +410,7 @@ export const surveyRecords: SurveyRecord[] = [
             id: 'q-motivo',
             type: 'single',
             prompt: '¿Qué te haría instalar placas en casa?',
+            help: 'Elige el motivo principal.',
             required: true,
             options: [
               { value: 'ahorro', label: 'Ahorrar en la factura' },

@@ -14,11 +14,14 @@ export function FollowButton({
   companyName,
   userId,
   initialFollowing,
+  variant = 'primary',
 }: {
   companyId: string;
   companyName: string;
   userId?: string;
   initialFollowing: boolean;
+  /* Las fichas de marca usan su CTA como única acción primaria: ahí "Seguir" va en secundaria. */
+  variant?: 'primary' | 'secondary';
 }) {
   const overrides = useFollowOverrides(userId);
   const following = overrides[companyId] ?? initialFollowing;
@@ -33,7 +36,7 @@ export function FollowButton({
 
   if (!userId) {
     return (
-      <NavButton href="/signup" variant="primary" icon="plus" size="lg">
+      <NavButton href="/signup" variant={variant} icon="plus" size="lg">
         Seguir
       </NavButton>
     );
@@ -55,7 +58,7 @@ export function FollowButton({
   return (
     <>
       <Button
-        variant={following ? 'secondary' : 'primary'}
+        variant={following || variant === 'secondary' ? 'secondary' : 'primary'}
         icon={following ? 'check' : 'plus'}
         size="lg"
         disabled={pending}

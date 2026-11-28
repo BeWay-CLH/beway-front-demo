@@ -1,76 +1,298 @@
-/* FICTICIO. Oportunidades profesionales de ejemplo (guía de correcciones, 07; fichas 27 a 30). Las empresas son slugs de
-   las 17 marcas (`brands.ts`). Puestos, requisitos y procesos son de ejemplo y se rotulan así en la interfaz. No hay
-   candidaturas reales: enviar queda deshabilitado, con la palabra "Simulación". */
+import type { OpportunityRecord } from '@/lib/models/opportunity';
 
-export type OpportunityFixture = {
-  slug: string;
-  title: string;
-  companySlug: string;
-  modality: 'Presencial' | 'Híbrida' | 'Remota';
-  type: 'Prácticas' | 'Junior' | 'Proyecto';
-  location: string;
-  summary: string;
-  role: string[];
-  looking: string[];
-  process: string[];
-  closes: string;
-};
+/* Datos ficticios. Oportunidades de ejemplo (07.1). Todo el contenido es ficticio: la demo lo rotula como "Ejemplo" y no enlaza a ninguna
+   oferta real. TODO(seed): sustituir por las vacantes que publiquen las empresas. Solo aparecen las de empresas publicadas
+   (lib/services/opportunities.ts). Cubren modalidades, tipos y empresas para probar filtros y la candidatura. */
 
-export const opportunityFixtures: OpportunityFixture[] = [
+export const opportunityRecords: OpportunityRecord[] = [
   {
-    slug: 'analista-datos-junior', title: 'Analista de datos junior', companySlug: 'santander',
-    modality: 'Híbrida', type: 'Junior', location: 'Madrid',
-    summary: 'Apoyo a un equipo de analítica de negocio con datos de productos financieros.',
-    role: ['Preparas tablas y paneles para el equipo.', 'Revisas la calidad de los datos antes de usarlos.', 'Presentas hallazgos con claridad.'],
-    looking: ['SQL básico', 'Interés por los datos y las finanzas', 'Ganas de aprender con un equipo'],
-    process: ['Revisión de tu perfil', 'Una conversación de 30 minutos', 'Un caso práctico corto'],
-    closes: 'Sin fecha de cierre',
+    id: 'opp-metrovia-datos',
+    slug: 'analista-datos-movilidad',
+    companyId: 'cmp-metrovia',
+    title: 'Analista de datos de movilidad',
+    summary: 'Lees los datos de viajes para proponer frecuencias y rutas con más sentido.',
+    modality: 'hibrido',
+    type: 'empleo',
+    location: 'Madrid',
+    closesAt: '2027-01-15',
+    role: {
+      intro: 'Trabajarás con el equipo de datos para convertir registros de viajes en decisiones sobre frecuencias y rutas.',
+      items: [
+        'Preparas informes semanales de ocupación por línea.',
+        'Validas los datos de sensores y señalas lo que no encaja.',
+        'Presentas tus hallazgos a los equipos de operaciones.',
+      ],
+    },
+    lookingFor: [
+      'SQL o Excel avanzado para trabajar con tablas grandes.',
+      'Ganas de explicar datos con gráficos claros.',
+      'Disponibilidad para ir a la oficina dos días por semana.',
+    ],
+    process: [
+      'Revisamos tu perfil y tu motivación.',
+      'Haces una prueba práctica de análisis de una hora.',
+      'Entrevista con el equipo de datos.',
+    ],
   },
   {
-    slug: 'practicas-comunicacion-digital', title: 'Prácticas de comunicación digital', companySlug: 'atresmedia',
-    modality: 'Presencial', type: 'Prácticas', location: 'Madrid',
-    summary: 'Prácticas en el equipo de contenidos digitales.',
-    role: ['Escribes piezas para redes y web.', 'Mides el resultado de cada publicación.'],
-    looking: ['Redacción clara en español', 'Curiosidad por el audiovisual'],
-    process: ['Revisión de tu perfil', 'Una prueba de redacción'],
-    closes: 'Cierra en 3 semanas',
+    id: 'opp-datalia-practicas',
+    slug: 'practicas-ciencia-de-datos',
+    companyId: 'cmp-datalia',
+    title: 'Prácticas en ciencia de datos',
+    summary: 'Prácticas de seis meses para aprender a preparar datos y a modelarlos con un equipo real.',
+    modality: 'remoto',
+    type: 'practicas',
+    location: 'Remoto (España)',
+    closesAt: '2027-01-10',
+    role: {
+      intro: 'Te incorporas a un proyecto de datos y aprendes el ciclo completo, desde la limpieza hasta el informe.',
+      items: [
+        'Limpias y documentas conjuntos de datos.',
+        'Pruebas modelos sencillos con supervisión.',
+        'Escribes resúmenes de resultados para el cliente.',
+      ],
+    },
+    lookingFor: [
+      'Python o R a nivel de práctica en proyectos propios.',
+      'Curiosidad por cómo se toman decisiones con datos.',
+      'Capacidad para trabajar de forma remota y con plazos.',
+    ],
+    process: [
+      'Revisamos tu perfil y lo que quieres aprender.',
+      'Charla de veinte minutos con la persona responsable.',
+      'Confirmamos el plan de prácticas.',
+    ],
   },
   {
-    slug: 'consultor-junior-riesgos', title: 'Consultor junior de riesgos', companySlug: 'mapfre',
-    modality: 'Híbrida', type: 'Junior', location: 'Madrid',
-    summary: 'Apoyo en proyectos de análisis de riesgos para aseguradoras.',
-    role: ['Ayudas a preparar mapas de riesgos.', 'Documentas los supuestos de cada análisis.'],
-    looking: ['Pensamiento estructurado', 'Excel avanzado'],
-    process: ['Revisión de tu perfil', 'Entrevista con el equipo'],
-    closes: 'Sin fecha de cierre',
+    id: 'opp-orbital-ia',
+    slug: 'analista-junior-ia-aplicada',
+    companyId: 'cmp-orbital',
+    title: 'Analista junior de IA aplicada',
+    summary: 'Pruebas modelos de lenguaje en casos de empresa y redactas lo que aprendes.',
+    modality: 'presencial',
+    type: 'empleo',
+    location: 'Barcelona',
+    closesAt: '2027-02-01',
+    role: {
+      intro: 'Formas parte del equipo que prueba herramientas de IA en casos reales de clientes.',
+      items: [
+        'Diseñas pruebas para comparar respuestas de distintos modelos.',
+        'Documentas errores y propones mejoras.',
+        'Ayudas a preparar demostraciones para clientes.',
+      ],
+    },
+    lookingFor: [
+      'Interés real por la IA y sus límites.',
+      'Lectura crítica de resultados y de sus fuentes.',
+      'Buena redacción en español.',
+    ],
+    process: [
+      'Revisamos tu perfil y tu motivación.',
+      'Caso práctico de evaluación de respuestas.',
+      'Entrevista con la responsable de producto.',
+    ],
   },
   {
-    slug: 'proyecto-retail-silbon', title: 'Proyecto de catálogo de colección', companySlug: 'silbon',
-    modality: 'Remota', type: 'Proyecto', location: 'Remoto',
-    summary: 'Proyecto corto para organizar el catálogo de una colección.',
-    role: ['Organizas el catálogo por tallas y colores.', 'Propones tres criterios de orden.'],
-    looking: ['Orden y atención al detalle'],
-    process: ['Revisión de tu perfil', 'Entrega del proyecto'],
-    closes: 'Cierra en 2 semanas',
+    id: 'opp-cargo-norte-datos',
+    slug: 'tecnico-datos-logistica',
+    companyId: 'cmp-cargo-norte',
+    title: 'Técnico de datos de logística',
+    summary: 'Sigues los envíos y ayudas a que los almacenes trabajen con cifras fiables.',
+    modality: 'presencial',
+    type: 'empleo',
+    location: 'Zaragoza',
+    closesAt: '2027-02-01',
+    role: {
+      intro: 'Trabajas junto a los almacenes para que las cifras de envíos cuadren cada día.',
+      items: [
+        'Revisas las incidencias de cada turno.',
+        'Actualizas cuadros de control de tiempos de entrega.',
+        'Avisas de desviaciones antes de que lleguen al cliente.',
+      ],
+    },
+    lookingFor: [
+      'Excel con tablas dinámicas y fórmulas.',
+      'Orden y atención al detalle.',
+      'Disponibilidad para turnos de mañana.',
+    ],
+    process: [
+      'Revisamos tu perfil.',
+      'Prueba de Excel de cuarenta minutos.',
+      'Entrevista con la jefatura de almacén.',
+    ],
   },
   {
-    slug: 'especialista-pagos-digitales', title: 'Especialista de pagos digitales', companySlug: 'revolut',
-    modality: 'Remota', type: 'Junior', location: 'Remoto',
-    summary: 'Apoyo al equipo que diseña los flujos de pago de la app.',
-    role: ['Pruebas los flujos de pago con usuarios.', 'Documentas los casos de error.'],
-    looking: ['Interés por el diseño de producto', 'Atención a la accesibilidad'],
-    process: ['Revisión de tu perfil', 'Una prueba de usabilidad'],
-    closes: 'Sin fecha de cierre',
+    id: 'opp-nexora-operaciones',
+    slug: 'practicas-operaciones-energia',
+    companyId: 'cmp-nexora',
+    title: 'Prácticas en operaciones de energía',
+    summary: 'Aprendes cómo se planifica el mantenimiento de una red de energía.',
+    modality: 'presencial',
+    type: 'practicas',
+    location: 'Bilbao',
+    closesAt: '2027-01-20',
+    role: {
+      intro: 'Acompañas al equipo de operaciones en la planificación del mantenimiento de la red.',
+      items: [
+        'Preparas órdenes de trabajo para las cuadrillas.',
+        'Sigues los indicadores de disponibilidad.',
+        'Aprendes a leer planos y esquemas de subestaciones.',
+      ],
+    },
+    lookingFor: [
+      'Formación en ingeniería o en un grado técnico afín.',
+      'Interés por la transición energética.',
+      'Trato cercano con equipos de campo.',
+    ],
+    process: [
+      'Revisamos tu perfil y tu formación.',
+      'Entrevista de veinte minutos.',
+      'Visita a una instalación con el equipo.',
+    ],
   },
   {
-    slug: 'practicas-auditoria', title: 'Prácticas de auditoría', companySlug: 'pwc',
-    modality: 'Presencial', type: 'Prácticas', location: 'Barcelona',
-    summary: 'Prácticas en el equipo de auditoría financiera.',
-    role: ['Preparas soportes para las revisiones.', 'Lees estados financieros con tu equipo.'],
-    looking: ['Contabilidad básica', 'Rigor con las cifras'],
-    process: ['Revisión de tu perfil', 'Entrevista con el equipo'],
-    closes: 'Cierra en 1 mes',
+    id: 'opp-kairos-diseno',
+    slug: 'disenador-educativo-junior',
+    companyId: 'cmp-kairos',
+    title: 'Diseñador educativo junior',
+    summary: 'Diseñas módulos cortos de aprendizaje con ejercicios y evaluación.',
+    modality: 'remoto',
+    type: 'empleo',
+    location: 'Remoto (España)',
+    closesAt: '2027-01-31',
+    role: {
+      intro: 'Diseñas módulos de aprendizaje junto con especialistas de cada área.',
+      items: [
+        'Estructuras los contenidos en lecciones y ejercicios.',
+        'Redactas preguntas de evaluación claras.',
+        'Revisas los módulos con las personas que los usarán.',
+      ],
+    },
+    lookingFor: [
+      'Experiencia previa en docencia o en diseño de formación.',
+      'Redacción clara y ordenada.',
+      'Conocimiento básico de herramientas de autor de cursos.',
+    ],
+    process: [
+      'Revisamos tu perfil e intereses.',
+      'Ejercicio de diseño de una lección corta.',
+      'Entrevista con el equipo de contenidos.',
+    ],
+  },
+  {
+    id: 'opp-vialink-movilidad',
+    slug: 'coordinador-movilidad-urbana',
+    companyId: 'cmp-vialink',
+    title: 'Coordinador de movilidad urbana',
+    summary: 'Coordinas proyectos de movilidad con ayuntamientos y operadores locales.',
+    modality: 'hibrido',
+    type: 'empleo',
+    location: 'Sevilla',
+    closesAt: '2027-02-12',
+    role: {
+      intro: 'Coordinas proyectos de movilidad desde la primera reunión hasta la puesta en marcha.',
+      items: [
+        'Preparas la documentación para cada proyecto.',
+        'Mantienes el contacto con los operadores locales.',
+        'Controlas plazos y presupuesto de cada fase.',
+      ],
+    },
+    lookingFor: [
+      'Experiencia en gestión de proyectos, aunque sea en prácticas.',
+      'Facilidad para hablar con perfiles muy distintos.',
+      'Disponibilidad para desplazarse dentro de Andalucía.',
+    ],
+    process: [
+      'Revisamos tu perfil y tu motivación.',
+      'Caso práctico de planificación de un proyecto.',
+      'Entrevista con la dirección de proyectos.',
+    ],
+  },
+  {
+    id: 'opp-sunbeam-operaciones',
+    slug: 'practicas-diseno-de-operaciones',
+    companyId: 'cmp-sunbeam',
+    title: 'Prácticas en diseño de operaciones',
+    summary: 'Aprendes a mejorar procesos de instalación de sistemas de autoconsumo.',
+    modality: 'hibrido',
+    type: 'practicas',
+    location: 'Málaga',
+    closesAt: '2027-01-25',
+    role: {
+      intro: 'Analizas cómo se instala cada proyecto y propones cambios para hacerlo más rápido.',
+      items: [
+        'Mapeas el proceso de instalación paso a paso.',
+        'Mides tiempos y detectas cuellos de botella.',
+        'Presentas propuestas al equipo de operaciones.',
+      ],
+    },
+    lookingFor: [
+      'Interés por los procesos y por la eficiencia energética.',
+      'Capacidad para dibujar diagramas de flujo.',
+      'Ganas de aprender con datos reales.',
+    ],
+    process: [
+      'Revisamos tu perfil.',
+      'Entrevista de veinte minutos.',
+      'Confirmamos fechas y plan de prácticas.',
+    ],
+  },
+  {
+    id: 'opp-trazo-rutas',
+    slug: 'analista-de-rutas',
+    companyId: 'cmp-trazo',
+    title: 'Analista de rutas',
+    summary: 'Optimizas rutas de reparto con datos de tráfico y de entregas.',
+    modality: 'presencial',
+    type: 'empleo',
+    location: 'Valladolid',
+    closesAt: '2027-02-05',
+    role: {
+      intro: 'Diseñas rutas de reparto que cumplan los horarios sin disparar el coste.',
+      items: [
+        'Analizas entregas fallidas y sus causas.',
+        'Pruebas rutas alternativas con datos de tráfico.',
+        'Propones cambios a los responsables de flota.',
+      ],
+    },
+    lookingFor: [
+      'Pensamiento analítico y buena lectura de tablas.',
+      'Experiencia con hojas de cálculo o con herramientas de mapas.',
+      'Disponibilidad para trabajar con las flotas en el día a día.',
+    ],
+    process: [
+      'Revisamos tu perfil.',
+      'Ejercicio de optimización de una ruta sencilla.',
+      'Entrevista con la responsable de flota.',
+    ],
+  },
+  {
+    id: 'opp-clh-comunidad',
+    slug: 'coordinacion-comunidad-beway',
+    companyId: 'cmp-clh',
+    title: 'Coordinación de comunidad BeWay',
+    summary: 'Acompañas a las personas del programa y ordenas las encuestas del ecosistema.',
+    modality: 'hibrido',
+    type: 'empleo',
+    location: 'Madrid',
+    closesAt: '2027-02-20',
+    role: {
+      intro: 'Trabajas con el equipo que impulsa BeWay para que las personas del programa tengan un recorrido claro.',
+      items: [
+        'Respondes dudas de la comunidad y las derivas al equipo adecuado.',
+        'Preparas las encuestas del ecosistema con las empresas que las publican.',
+        'Recoges propuestas de mejora y las llevas a las reuniones de producto.',
+      ],
+    },
+    lookingFor: [
+      'Trato cercano y buena redacción en español.',
+      'Interés por la formación y por el trabajo en comunidad.',
+      'Orden para seguir varios frentes a la vez.',
+    ],
+    process: [
+      'Revisamos tu perfil y tu motivación.',
+      'Conversación de media hora sobre cómo acompañarías a la comunidad.',
+      'Entrevista con el equipo de programas.',
+    ],
   },
 ];
-
-export const opportunityBySlug = (slug: string) => opportunityFixtures.find((o) => o.slug === slug);

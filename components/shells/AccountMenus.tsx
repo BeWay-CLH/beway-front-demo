@@ -41,7 +41,8 @@ export function NotificationsButton() {
 
 export function PersonalMenu({ session }: { session: Session }) {
   const [open, setOpen] = useState(false);
-  const profileType = session.roles.includes('talent') ? 'Talento' : 'Cuenta';
+  const isTalent = session.roles.includes('talent');
+  const profileType = isTalent ? 'Talento' : 'Cuenta';
   return (
     <>
       <button
@@ -64,10 +65,18 @@ export function PersonalMenu({ session }: { session: Session }) {
         </div>
         <nav aria-label="Mi espacio" className="flex flex-col gap-1 border-t border-line-subtle pt-3">
           <Link href="/companies" onClick={() => setOpen(false)} className={row}><Icon name="building-2" size={18} />Explorar empresas</Link>
-          <Link href="/talent/dashboard" onClick={() => setOpen(false)} className={row}><Icon name="layout-dashboard" size={18} />Mi panel</Link>
-          <Link href="/talent/profile" onClick={() => setOpen(false)} className={row}><Icon name="user-round" size={18} />Mi perfil y CV</Link>
+          {isTalent ? (
+            <>
+              <Link href="/talent/dashboard" onClick={() => setOpen(false)} className={row}><Icon name="layout-dashboard" size={18} />Mi panel</Link>
+              <Link href="/talent/profile" onClick={() => setOpen(false)} className={row}><Icon name="user-round" size={18} />Mi perfil y CV</Link>
+              <Link href="/talent/community" onClick={() => setOpen(false)} className={row}><Icon name="users" size={18} />Comunidad</Link>
+              <Link href="/talent/messages" onClick={() => setOpen(false)} className={row}><Icon name="message-square" size={18} />Mensajes</Link>
+            </>
+          ) : (
+            <Link href="/company/dashboard" onClick={() => setOpen(false)} className={row}><Icon name="layout-dashboard" size={18} />Mi panel</Link>
+          )}
           <Link href="/ayuda" onClick={() => setOpen(false)} className={row}><Icon name="circle-help" size={18} />Ayuda</Link>
-          <Link href="/talent/settings" onClick={() => setOpen(false)} className={row}><Icon name="settings" size={18} />Ajustes de cuenta</Link>
+          {isTalent && <Link href="/talent/settings" onClick={() => setOpen(false)} className={row}><Icon name="settings" size={18} />Ajustes de cuenta</Link>}
         </nav>
         <form action={signOut} className="border-t border-line-subtle pt-3">
           <Button type="submit" variant="ghost" fullWidth icon="log-out">Cerrar sesión</Button>

@@ -11,7 +11,11 @@ const sections = [
   },
   {
     title: 'Para qué los usamos',
-    items: ['Crear y mantener tu cuenta.', 'Mostrar tu perfil según la visibilidad que elijas.', 'Avisarte de lo que hayas activado en notificaciones.'],
+    items: [
+      'Crear y mantener tu cuenta.',
+      'Mostrar tu perfil según la visibilidad que elijas.',
+      'Avisarte de lo que hayas activado en notificaciones.',
+    ],
   },
   {
     title: 'Quién puede verlos',
@@ -30,14 +34,14 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <article className="mx-auto flex w-full max-w-275 flex-col gap-8 px-4 py-8 md:px-6 md:py-10">
-      <header className="flex flex-col gap-4">
-        <p className="eyebrow m-0 text-fg-muted uppercase">Política de privacidad</p>
-        <h1 className="m-0 font-heading text-[30px] leading-[1.2] font-[700] text-fg-heading md:text-[38px] [letter-spacing:var(--tracking-h1)]">Tu información, con claridad.</h1>
-        <Alert tone="warning" title="Borrador pendiente de revisión legal">
-          Este texto no es definitivo. Lo que aparece aquí describe cómo se ha diseñado la demo.
-        </Alert>
+      <header className="flex flex-col gap-3">
+        <p className="text-xs font-semibold uppercase tracking-eyebrow text-fg-muted">Política de privacidad</p>
+        <h1 className="text-h1 font-heading text-fg-heading">Tu información, con claridad.</h1>
       </header>
-      <div className="flex max-w-[68ch] flex-col gap-8">
+      <Alert tone="warning" title="Borrador pendiente de revisión legal">
+        Este texto no es definitivo. Lo que aparece aquí describe cómo se ha diseñado la demo.
+      </Alert>
+      <div className="flex max-w-[68ch] flex-col gap-8 rounded-card border border-line-subtle bg-surface-card p-6 shadow-card md:p-8">
         {sections.map((section) => (
           <section key={section.title} className="flex flex-col gap-3">
             <h2 className="text-h3 font-heading text-fg-heading">{section.title}</h2>

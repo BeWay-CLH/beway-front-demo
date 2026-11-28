@@ -1,6 +1,7 @@
 import type { CredentialRecord } from '@/lib/models/course';
 
-/* Lucía tiene dos; Marcos ninguna, para probar el estado vacío. La UI nunca emite una credencial (DEC-010, DEC-021). */
+/* Datos ficticios, TODO(seed): sustituir por las credenciales emitidas por cada emisor. Lucía tiene dos; Marcos ninguna,
+   para probar el estado vacío. La UI nunca emite una credencial (DEC-010, DEC-021). */
 export const credentialRecords: CredentialRecord[] = [
   {
     id: 'cred-visualizacion',

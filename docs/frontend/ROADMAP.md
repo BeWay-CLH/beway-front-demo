@@ -22,6 +22,9 @@ G  Oportunidades, retos, Company Portal, comunidad, mensajería (al final)
 
 **Orden acordado:** A → B → C → D → E → F → G (DEC-014). B y C no dependen entre sí y pueden solaparse.
 
+**Estado a 2026-11-28:** A–G construidos en demo (fases 03–07 de la corrección visual incluidas); el Company Portal (G-05) también está hecho en demo.
+Lo que viene es la integración con el backend: [BACKEND_INTEGRATION_PLAN.md](BACKEND_INTEGRATION_PLAN.md).
+
 ## Prioridades
 
 | Prioridad | Bloques | Motivo |
@@ -30,11 +33,11 @@ G  Oportunidades, retos, Company Portal, comunidad, mensajería (al final)
 | P1 | B, C, E | Alta, perfil y empresas son el núcleo; E es prioridad de negocio alta |
 | P2 | D, F (F-01…F-04) | Componen o gestionan lo anterior |
 | P3 | F-05, F-06 | Gestión CLH de encuestas y cursos, tras sus modelos |
-| P4 | G | Explícitamente posterior |
+| P4 | G | Explícitamente posterior; construido en demo el 2026-11-28 (incluido el Company Portal) |
 
 ---
 
-## A · Shells, navegación y 404 — hecho salvo A-07/A-08
+## A · Shells, navegación y 404 — hecho
 
 | ID | Ticket | Estado |
 |---|---|---|
@@ -44,8 +47,8 @@ G  Oportunidades, retos, Company Portal, comunidad, mensajería (al final)
 | A-04 | Redirecciones `/talent`, `/admin`, `/talent/companies`, `/empresas`, `/registro` | Hecho |
 | A-05 | 404 global, de Talent y de Admin (`[...missing]`); `error.tsx` por espacio | Hecho |
 | A-06 | Sesión simulada y guards por rol (`lib/session.ts`) | Hecho |
-| A-07 | **Pendiente.** Landing en móvil: el hero (`px-10`) y `StatStrip` (4 columnas) desbordan a 390 px | Abierto |
-| A-08 | **Pendiente.** Landing: cifras desde un servicio y copy coherente con la privacidad | Abierto |
+| A-07 | Landing en móvil: sin scroll horizontal a 390 px | Hecho: la bienvenida ya no pinta `StatStrip` |
+| A-08 | Landing: cifras desde un servicio y copy coherente con la privacidad | Hecho por supresión: la bienvenida no muestra cifras (`homeStats` solo queda en la guía de estilo) |
 | A-09 | Cabecera única en todos los espacios, Admin con navegación superior y `DemoBar` (DEC-013) | Hecho |
 | A-10 | La cabecera sigue a quien mira: grupo `(shared)` para `/companies`, `/companies/[slug]` y `/u/[username]` (DEC-030) | Hecho |
 
@@ -109,8 +112,8 @@ Criterios:
 - Aviso de desactualización con `Alert tone="warning"` y fecha concreta si `lastReviewedAt` supera 180 días (DEC-020).
 - Cada dato con fuente la muestra; nada de auditoría interna en público (decisión 13).
 - Sin cifras inventadas: los números del fixture se marcan como ejemplo en el propio fixture.
-- Desviaciones respecto al plan: las fuentes no son un módulo sino una pestaña aparte (DEC-031); `data/mock.ts` ya no contiene
-  empresas (X-06 hecho para empresas); `/talent/dashboard` y el panel de Admin leen de `lib/services/companies.ts`.
+- Desviaciones respecto al plan: las fuentes no son un módulo sino una pestaña aparte (DEC-031); `data/mock.ts` ya no existe
+  (X-06 hecho); `/talent/dashboard` y el panel de Admin leen de `lib/services/companies.ts`.
 - Estados de prueba en el fixture: Vialink desactualizada, Trazo sin módulos, Kairos Edu sin Cultura, Brisa Salud en borrador
   (404 en público), CLH como empresa publicadora, Marcos sin empresas seguidas.
 
@@ -154,7 +157,7 @@ OI-016, OI-017, OI-022. Decisiones: DEC-034, DEC-035, DEC-036.
 | E-05 | `/talent/courses`: filtros por formato y estado, vacío | E-04 | BE-013 | Hecho |
 | E-06 | `/talent/courses/[slug]`: temario, requisitos, si otorga credencial, interés de inscripción simulado | E-04 | BE-014 | Hecho |
 | E-07 | `/talent/credentials`: logros obtenidos, vacío con enlace a cursos | E-04 | BE-015 | Hecho |
-| E-08 | Decidir `/programas` (DEC-009): redirigir o retirar | E-05 | — | Hecho: redirige a `/companies` (DEC-035) |
+| E-08 | Decidir `/programas` (DEC-009): redirigir o retirar | E-05 | — | Hecho: redirige a `/talent/challenges` (DEC-035) |
 | E-09 | Módulos de encuestas y cursos en el dashboard | D-01, E-02, E-05 | BE-021 | Hecho |
 
 Criterios:
@@ -173,24 +176,45 @@ Criterios:
 
 ## F · Admin CLH mínimo
 
+**Estado (2026-11-28): hecho en modo demo.** F-01…F-06 construidos; todas las escrituras son simulaciones (DEC-006). Atajo conocido:
+`lib/services/editorial.ts` lee las fichas del fixture porque `services/companies.ts` solo expone las publicadas, y Admin necesita
+borradores y archivadas (se sustituye al llegar BE-016). Los ítems de `adminNav` están en `live`. Pendiente de backend: BE-003, BE-016, BE-017, BE-018, BE-019, BE-061, BE-062.
+
 | ID | Ticket | Depende | BE |
 |---|---|---|---|
-| F-01 | Dashboard con conteos del fixture y accesos a lo construido | Shell hecho; completar tras F-02 | BE-003 |
-| F-02 | `/admin/companies`: `Table` con estado editorial, búsqueda, filtros, vacío | C-01 | BE-016 |
-| F-03 | `/admin/companies/[id]/edit`: editor por módulos, borrador, vista previa, enviar a revisión (simulado) | F-02 | BE-016 |
-| F-04 | `/admin/reviews`: cola con aprobar / pedir cambios (simulado) | F-03 | BE-017 |
-| F-05 | `/admin/surveys`: listado + editor de encuesta. El editor es un componente de dominio que reutilizará el Company Portal (DEC-016) | E-01 | BE-018 |
-| F-06 | `/admin/courses`: listado + editor de curso | E-04 | BE-019 |
+| F-01 | Dashboard con conteos del fixture y accesos a lo construido | Shell hecho; completar tras F-02 | BE-003 · Hecho |
+| F-02 | `/admin/companies`: `Table` con estado editorial, búsqueda, filtros, vacío | C-01 | BE-016 · Hecho |
+| F-03 | `/admin/companies/[id]/edit`: editor por módulos, borrador, vista previa, enviar a revisión (simulado) | F-02 | BE-016 · Hecho |
+| F-04 | `/admin/reviews`: cola con aprobar / pedir cambios (simulado) | F-03 | BE-017 · Hecho |
+| F-05 | `/admin/surveys`: listado + editor de encuesta. El editor es un componente de dominio que reutilizará el Company Portal (DEC-016) | E-01 | BE-018, BE-061 · Hecho |
+| F-06 | `/admin/courses`: listado + editor de curso | E-04 | BE-019, BE-062 · Hecho |
 
 Criterios: `Table` en escritorio y lista de `Card` en móvil; confirmación con `Dialog` antes de acciones de estado;
 publicar nunca dice "Publicado": dice "Simulación"; nada de datos de auditoría en rutas públicas.
 
 ---
 
-## G · Posterior
+## G · Oportunidades, retos, comunidad, mensajería, Admin G y Company Portal
 
-Oportunidades, retos y envío de propuestas, Company Portal (`/company/*`), comunidad, mensajería (la última).
-Solo documentación hasta que se prioricen. No crear archivos.
+**Estado (2026-11-28): hecho en modo demo, Company Portal incluido.** Fixtures `TODO(seed)`, escrituras
+simuladas (DEC-006). Pantallas por bloque en [ROUTES.md](ROUTES.md); operaciones BE-030…BE-067 en [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md).
+
+| ID | Ticket | Depende | BE | Estado |
+|---|---|---|---|---|
+| G-01 | Challenges y miniproyectos: catálogos, detalle, propuesta con borrador y "Simular entrega" (fichas 16-20) | C-01 | BE-030…BE-033 | Hecho (demo) |
+| G-02 | Oportunidades: catálogo con guardadas, detalle y candidatura en tres pasos (fichas 27-30 y 39) | C-01, B-05 | BE-035…BE-039, BE-057 | Hecho (demo) |
+| G-03 | Comunidad (lista, hilo, responder, denunciar) y mensajería (bandeja, conversación, enviar) | C-01 | BE-051…BE-055, BE-074 | Hecho (demo) |
+| G-04 | Admin G: usuarios, moderación de retos y oportunidades, cola de denuncias, reclamaciones, reportes y auditoría de ficha | F-02, G-01…G-03 | BE-063…BE-067 | Hecho (demo) |
+| G-05 | Company Portal (`/company/*`, cuenta demo Elena): reutiliza los editores de ficha, encuestas y cursos con `scope: company` | F-03, F-05, F-06, G-04 | BE-068…BE-073 | Hecho (demo) |
+
+Criterios y desviaciones:
+- **G-03** se construyó antes que el resto de G porque comparte fixtures de personas; los mensajes de cada persona están aislados (DEC-067).
+- **G-04:** moderación independiente de la publicación (DEC-075); cuentas sin datos de contacto (DEC-074); denuncias anónimas para quien modera (DEC-076).
+  **Pendiente**: ocultar aún no retira el contenido de los catálogos públicos (BE-064, BE-065).
+- **G-05:** `app/company/**` con la cuenta Elena (Datalia). Reutiliza los editores con `scope` y acciones por props (DEC-016, DEC-072), sin copiarlos. Identidad por `Session.companyId` (DEC-077), doble comprobación (DEC-078), analítica, embajadores, propuestas y candidaturas como ejemplo rotulado (DEC-079), sin mezclar Talent y Company (DEC-080).
+- `adminNav` ya tiene sus 11 ítems en `live` (P-3 de PENDIENTES cerrado).
+
+Siguiente paso del proyecto: conectar el backend módulo a módulo según [BACKEND_INTEGRATION_PLAN.md](BACKEND_INTEGRATION_PLAN.md).
 
 ---
 
@@ -199,11 +223,11 @@ Solo documentación hasta que se prioricen. No crear archivos.
 | ID | Ticket | Notas |
 |---|---|---|
 | X-01 | Configurar ESLint (`eslint-config-next`) | No hay lint hoy |
-| X-02 | Tests de humo (Playwright): rutas, 404, roles, ambos temas | No hay tests hoy |
+| X-02 | Tests de humo (Playwright): rutas, 404, roles, ambos temas | Hecho: `npm run smoke` con `scripts/smoke-routes.json` (86 rutas, 390/768/1440 px, claro y oscuro) |
 | X-03 | Fuentes con `next/font` (Inter, Space Grotesk) | Pendiente desde `MIGRACION.md` |
 | X-04 | Peticiones al design system (DEC-007): la v1.1 resolvió 1–11; quedan NavBar responsive, StatStrip en móvil y el punto 12 | Para el equipo del DS |
 | X-05 | `CLAUDE.md` cita `docs/brand-guide.md`, `docs/components/*.md` y `types/index.d.ts`, que no existen aquí | Los tipos están en `design-system/index.d.ts` |
-| X-06 | Partir `data/mock.ts` en `data/fixtures/<dominio>.ts` | Empresas hecho con C-01; quedan programas, cifras de la landing y retos |
+| X-06 | Partir `data/mock.ts` en `data/fixtures/<dominio>.ts` | Hecho: `data/mock.ts` ya no existe; lo que quedaba vive en `data/fixtures/landing.ts` |
 | X-07 | Preparar la migración a `frontend/` del monorepo: actualizar `MIGRACION.md`, `turbopack.root`, variables `BEWAY_*` | Cuando exista el repo (DEC-019) |
 
 ### X-04 · Peticiones al design system

@@ -10,14 +10,14 @@ import { signInAs } from '@/lib/auth-actions';
 /* Registro en dos pasos. El segundo es una simulación: no se crea ninguna cuenta ni se envía ningún correo (DEC-006).
    La contraseña se valida aquí y no se envía a ningún sitio. */
 
-type Values = { name: string; email: string; password: string; terms: boolean };
+type Values = { name: string; email: string; password: string; passwordConfirm: string; terms: boolean };
 type Errors = Partial<Record<keyof Values, string>>;
 
 const EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const noop = () => undefined;
 
 export function SignupFlow() {
-  const [values, setValues] = useState<Values>({ name: '', email: '', password: '', terms: false });
+  const [values, setValues] = useState<Values>({ name: '', email: '', password: '', passwordConfirm: '', terms: false });
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState(false);
 
@@ -33,6 +33,7 @@ export function SignupFlow() {
     if (name.length < 2 || name.length > 80) next.name = 'Escribe tu nombre con entre 2 y 80 caracteres.';
     if (!EMAIL_FORMAT.test(values.email.trim())) next.email = 'Escribe un correo válido, por ejemplo nombre@dominio.com.';
     if (values.password.length < 8) next.password = 'La contraseña tiene al menos 8 caracteres.';
+    if (values.passwordConfirm !== values.password) next.passwordConfirm = 'Las contraseñas no coinciden.';
     if (!values.terms) next.terms = 'Acepta los términos para crear tu cuenta.';
     setErrors(next);
     if (Object.keys(next).length === 0) setSent(true);
@@ -89,6 +90,7 @@ export function SignupFlow() {
       <Field label="Nombre" htmlFor="su-name" required error={errors.name}>
         <Input
           id="su-name"
+          name="name"
           value={values.name}
           invalid={Boolean(errors.name)}
           autoComplete="given-name"
@@ -99,6 +101,7 @@ export function SignupFlow() {
       <Field label="Correo" htmlFor="su-email" required error={errors.email}>
         <Input
           id="su-email"
+          name="email"
           type="email"
           placeholder="nombre@dominio.com"
           value={values.email}
@@ -117,11 +120,24 @@ export function SignupFlow() {
       >
         <Input
           id="su-password"
+          name="password"
           type="password"
           value={values.password}
           invalid={Boolean(errors.password)}
           autoComplete="new-password"
           onChange={(e) => set('password', e.target.value)}
+        />
+      </Field>
+
+      <Field label="Repite la contraseña" htmlFor="su-password-confirm" required error={errors.passwordConfirm}>
+        <Input
+          id="su-password-confirm"
+          name="password-confirm"
+          type="password"
+          value={values.passwordConfirm}
+          invalid={Boolean(errors.passwordConfirm)}
+          autoComplete="new-password"
+          onChange={(e) => set('passwordConfirm', e.target.value)}
         />
       </Field>
 

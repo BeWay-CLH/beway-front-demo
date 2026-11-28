@@ -1,6 +1,14 @@
-import { profileRecords } from '@/data/fixtures/profiles';
+import { profileRecords, proofOfWorkExamples, validatedSkillExamples } from '@/data/fixtures/profiles';
 import type { Simulated } from '@/lib/models/common';
-import type { AccountSettingsVM, ProfileCardVM, ProfileFormVM, ProfileRecord, ProfileViewVM } from '@/lib/models/profile';
+import type {
+  AccountSettingsVM,
+  ProfileCardVM,
+  ProfileFormVM,
+  ProfileRecord,
+  ProfileViewVM,
+  ProofOfWorkVM,
+  ValidatedSkillVM,
+} from '@/lib/models/profile';
 
 /* Única puerta a los datos de perfil. Hoy lee fixtures; con la API cambia el cuerpo, no la firma (ARCHITECTURE §4). */
 
@@ -17,6 +25,8 @@ function toForm(r: ProfileRecord): ProfileFormVM {
     education: r.education,
     interests: r.interests,
     skills: r.skills,
+    specialty: r.specialty,
+    languages: r.languages,
   };
 }
 
@@ -37,6 +47,15 @@ export async function getProfileForViewer(username: string, viewerId?: string): 
 export async function getProfileForm(userId: string): Promise<ProfileFormVM | null> {
   const r = byUserId(userId);
   return r ? toForm(r) : null;
+}
+
+/* Ejemplos de la página de habilidades (ficha 25). Son ficticios: la pantalla los rotula. */
+export async function getValidatedSkillExamples(): Promise<ValidatedSkillVM[]> {
+  return validatedSkillExamples;
+}
+
+export async function getProofOfWorkExamples(): Promise<ProofOfWorkVM[]> {
+  return proofOfWorkExamples;
 }
 
 /* Lo que vería alguien con el enlace, sin mirar la visibilidad. Solo para la vista previa del propio titular. */

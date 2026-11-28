@@ -15,3 +15,10 @@ export async function getCredentials(userId: string): Promise<CredentialVM[]> {
     }))
     .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
 }
+
+/* La credencial que emitió el programa de este curso, si existe (BE-029). `null` = todavía no hay ninguna: la UI no emite
+   credenciales (DEC-048). */
+export async function getCourseCredential(userId: string, courseSlug: string): Promise<CredentialVM | null> {
+  const credentials = await getCredentials(userId);
+  return credentials.find((c) => c.courseSlug === courseSlug) ?? null;
+}

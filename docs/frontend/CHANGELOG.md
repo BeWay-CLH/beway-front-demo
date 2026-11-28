@@ -1,34 +1,39 @@
 # Changelog
 
-## 2026-11-06 · Seed de las 17 fichas de empresa (Tarea 2), sobre las composiciones de fase 03
-
-Plan, correspondencias y decisiones: [SEED_EMPRESAS.md](SEED_EMPRESAS.md). Decisiones DEC-046 a DEC-063.
+## 2026-11-28 (cierre) · Company Portal, integración y arreglos
 
 ### Añadido
-- **Datos:** `data/seed/companies.content.v2.json` (copia íntegra del paquete, sin editar).
-- **Adaptador puro:** `lib/seed/companies-adapter.ts` (paquete → registro de empresa) y `lib/seed/companies.ts` (carga una vez).
-- **Bloques con datos** en las 17 composiciones de fase 03: resumen, formación, retos, miniproyectos, embajadores (con nombre y etiqueta de autorización pendiente), recursos, becas, grados y másteres, y marcas. Componentes en `components/company/`: `CompanyCollections`, `ExternalLink` y `ScholarshipTable`.
-- **Ficha genérica:** las 11 fichas de ejemplo tienen sus pestañas, que solo aparecen si hay datos.
-- **Cabecera:** los CTA del paquete llevan a su bloque. Aviso "Datos a confirmar" con la fecha de revisión.
-- **Seed:** `npm run seed:check` (conteos, slugs, idempotencia, reglas de contenido y coincidencia con las 17 composiciones).
+- **Company Portal** en `app/company/**` (dashboard, ficha, encuestas, cursos, challenges, oportunidades, analítica, talento y embajadores) con la cuenta demo Elena Ruiz (Datalia): `Session.companyId`, botón "Entrar como Elena" en `/login`, `proxy.ts` protege `/company/*`, `lib/company-session.ts`, `lib/services/company-portal.ts`. BE-068…BE-073 y DEC-077…DEC-080.
+- `npm run smoke` con `scripts/smoke-routes.json` (X-02). Menú personal con Comunidad y Mensajes (talento) y "Mi panel" (empresa).
 
 ### Cambiado
-- Fase 03: `data/fixtures/brands.ts` deja de llevar textos y cifras de ejemplo y queda solo como composición. `BrandPage` recibe la ficha de la empresa. Se elimina `brandCompanyRecords`.
-- Garrigues vive en `/companies/garrigues` (slug de fase 03). Nombres de la guía para McKinsey, SILBON, HEINEKEN y L'Oréal.
-- Cifras de la tarjeta: miniproyectos cuenta los del paquete; retos y oportunidades quedan en "—" (DEC-057).
-- La fase 03 dice "Formación" en lugar de "Certificaciones" (DEC-062).
+- `adminNav` con 11 ítems `live`. `/programas` redirige a `/talent/challenges`. `data/mock.ts` sustituido por `data/fixtures/landing.ts` y `components/InProgressScreen.tsx` eliminado (DEC-041). La bienvenida ya no pinta cifras (A-07, A-08 cerrados).
 
-### Corregido en móvil
-- Badge de convocatoria más corto y enlaces externos `relative`: sin desbordamiento horizontal en las 17 fichas a 375 px.
+### Arreglado
+- `/talent/dashboard` daba 500 (`ChallengeCard` ahora es componente de cliente) y `/admin` desbordaba a 390 px (P-2, P-3 y F-1 cerrados). Sigue abierto P-1 (Next 16.4.2).
 
-### No cambiado
-- `design-system/`, tokens, CSS global, Tailwind y configuración del proyecto.
-- Las 11 fichas de ejemplo.
+## 2026-11-28 · Demo completa: fases 03 a 07 y bloques F y G (rama `demo/frontend-completo`)
 
-### Verificado
-- `npm run seed:check` OK; `npm run typecheck` y `npm run build` sin errores.
-- Las 17 fichas: HTTP 200, h1 y bloques correctos; sin "undefined" ni "null"; a 375 px sin desbordamiento. Revisión visual de Instituto BME, Google y Santander.
-- **No verificado:** enlaces externos del paquete (no abiertos uno a uno); logotipos, portadas y consentimiento de embajadores (DEC-050, DEC-059); vigencia de convocatorias, becas y precios (DEC-053); modo oscuro de las composiciones de fase 03.
+### Añadido
+- **Fase 03:** 17 fichas de marca en `/companies/<slug>` con siete composiciones y paletas por marca desde `data/fixtures/brands.ts`; el directorio pasa a 27 publicadas. Ficha continua con anclas (sustituye a las pestañas en las marcas).
+- **Fase 04:** catálogo de certificaciones con `?q=` y `?company=`, detalle, aula `/talent/courses/[slug]/aula`, evaluación bloqueada hasta completar y acreditación si existe. `lib/services/lessons.ts`.
+- **Fase 05:** `/talent/challenges*` y `/talent/miniprojects*` con propuesta (borrador y "Simular entrega"). `lib/services/challenges.ts`, `lib/actions/challenges.ts`.
+- **Fase 06:** Mi panel rehecho, Mi perfil y CV, Habilidades, certificaciones y evidencias, ventana "Vista para empresas". `data/fixtures/events.ts`.
+- **Fase 07:** `/talent/opportunities*` con guardadas y candidatura en tres pasos, galería y encuesta, login, registro, onboarding, recuperación, `/ayuda`, `/contact`, `/privacy`, `/terms`.
+- **Bloque F:** `/admin/dashboard`, `/admin/companies*`, `/admin/reviews*`, `/admin/surveys*` y `/admin/courses*` con sus editores (`components/survey/editor`, `components/course/editor`, reutilizables por el Company Portal).
+- **Bloque G:** `/talent/community*` y `/talent/messages*`; Admin: `/admin/users*`, `/admin/challenges`, `/admin/opportunities`, `/admin/community`, `/admin/claims`, `/admin/reports` y `/admin/companies/[id]/audit`.
+- **Documentación:** [BACKEND_INTEGRATION_PLAN.md](BACKEND_INTEGRATION_PLAN.md) (plan por módulos y fases), BE-026…BE-067 en BACKEND_HANDOFF (más BE-074 y BE-075 propuestos), rutas nuevas en ROUTES.
+
+### Cambiado
+- `/talent/dashboard` ya no tiene "Qué falta en tu perfil" ni "Accesos rápidos" (DEC-069). `/talent/profile/edit` gana Especialidad e Idiomas (DEC-070).
+- `CompanyEditor` recibe `scope` y acciones por props (DEC-016, DEC-072).
+
+### Decisiones
+- DEC-046 a DEC-055, DEC-060 a DEC-062 y DEC-066 a DEC-076 en `DECISIONS.md` (DEC-031 sustituida por DEC-060 en las 17 marcas).
+
+### Pendiente
+- Ocultar un reto, una oportunidad o un texto no lo retira del catálogo público (BE-064, BE-065).
+- Puerta: `npm run build` puede terminar con código 1 por el aviso de seguridad de Next.js 16.4.2 (`SecurityFatalError`; el reintento pasa). Actualizar Next es decisión del usuario (P-1 de `docs/correcciones-visuales/PENDIENTES.md`). La revisión visual manual sigue sin hacer.
 
 ## 2026-11-05 · Correcciones visuales, fase 01 (base: tokens, DS, cabecera, cuenta, pie)
 
@@ -290,3 +295,10 @@ Plan, correspondencias y decisiones: [SEED_EMPRESAS.md](SEED_EMPRESAS.md). Decis
 - Capturas en Chrome headless a 500 px y 1280 px, temas claro y oscuro: shells, 404 de Talent, inicio Admin.
 - **No verificado:** apertura del menú móvil con interacción real; ancho de 360–390 px (Chrome headless no baja de 500 px);
   `BEWAY_MOCK_ROLES` en `npm run dev`.
+
+
+## 2026-11-28 · Fusión de `main` en `demo/frontend-completo`
+
+- Conflictos en 35 archivos (fases 03-07 implementadas dos veces: PR #8 y #11 en `main`; esta rama). Se conservaron **las versiones de esta rama**; de `main` entran los archivos que no chocan (seed `data/seed/`, `lib/seed/`, `docs/frontend/SEED_EMPRESAS.md`, `scripts/check-company-seed.mjs`) y sus decisiones, en DECISIONS.md con el prefijo `main:`.
+- Se eliminaron los componentes de `main` que dependían de sus servicios: `components/brand/`, `ChallengeCards`, `ParticipationCta`, `participation.ts`, `OpportunityGrid`, `SaveLater`, `CompanyTabs`, `SurveyRow`.
+- typecheck y build pasan. No se repitió la prueba de humo completa tras la fusión.

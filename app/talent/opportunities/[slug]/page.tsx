@@ -1,74 +1,104 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Button, Icon } from '@ds';
-import { SaveLater } from '@/components/opportunity/SaveLater';
+import { Breadcrumbs, Icon, Photo } from '@ds';
+import { NextStepPanel } from '@/components/opportunity/NextStepPanel';
+import { closesText, metaText } from '@/components/opportunity/opportunity-labels';
+import { StatusBadge } from '@/components/StatusBadge';
+import { requireSession } from '@/lib/session';
 import { getOpportunityBySlug } from '@/lib/services/opportunities';
 
 type Props = { params: Promise<{ slug: string }> };
 
+/* Página privada: el título solo repite el de la oportunidad. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const o = await getOpportunityBySlug(slug);
-  return o ? { title: `${o.title} · BeWay` } : { title: 'Oportunidad no encontrada · BeWay', robots: { index: false } };
+  return { title: o ? `${o.title} · BeWay` : 'Oportunidad no encontrada · BeWay', robots: { index: false } };
 }
 
-/* Detalle de oportunidad (guía de correcciones, ficha 28): hero de la empresa, tres bloques y un lateral "Tu próximo paso". */
+/* Oportunidad (ficha 28): hero de empresa, tres bloques y el lateral "Tu próximo paso". Por móvil, el contenido va primero
+   y el lateral después (orden del DOM). Un slug que no existe da 404 dentro del espacio. */
 export default async function OpportunityPage({ params }: Props) {
   const { slug } = await params;
+  const session = await requireSession();
   const o = await getOpportunityBySlug(slug);
   if (!o) notFound();
-
-  const blocks: { title: string; items: string[] }[] = [
-    { title: 'Tu papel en el equipo.', items: o.role },
-    { title: 'Lo que buscamos.', items: o.looking },
-    { title: 'Cómo sería el proceso.', items: o.process },
-  ];
+  const { company, role, lookingFor, process: steps } = o;
 
   return (
-    <div className="mx-auto grid w-full max-w-[1160px] gap-8 px-4 pt-6 pb-16 md:px-8 lg:grid-cols-[1fr_335px] lg:gap-[25px]">
-      <div className="flex min-w-0 flex-col gap-8">
-        <nav aria-label="Ruta de navegación" className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
-          <Link href="/talent/opportunities" className="hover:text-fg-heading">Oportunidades</Link>
-          <Icon name="chevron-right" size={14} />
-          <span className="text-fg-heading">{o.title}</span>
-        </nav>
+    <div className="mx-auto flex w-full max-w-290 flex-col gap-6 px-4 py-6 md:px-6 md:py-8">
+      <Breadcrumbs aria-label="Ruta de navegación" items={[{ label: 'Oportunidades', href: '/talent/opportunities' }, { label: o.title }]} />
 
-        <section className="flex flex-col gap-4 rounded-[12px] p-8 text-white md:p-10" style={{ background: o.base }}>
-          <p className="eyebrow m-0 uppercase opacity-80">{o.companyName} · Ejemplo</p>
-          <h1 className="m-0 font-heading text-[30px] leading-[1.2] font-[700] md:text-[34px]">{o.title}</h1>
-          <p className="m-0 max-w-2xl opacity-90">{o.summary}</p>
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span className="rounded-pill bg-white/15 px-3 py-1">{o.modality}</span>
-            <span className="rounded-pill bg-white/15 px-3 py-1">{o.type}</span>
-            <span className="rounded-pill bg-white/15 px-3 py-1">{o.location}</span>
+      {/* Hero de empresa: banda de marca sin foto de la empresa (el listado no la trae) y logo en chip, como la ficha de empresa. */}
+      <header className="flex flex-col">
+        <div className="relative">
+          <Photo alt="" overlay="none" height="clamp(112px, 16vw, 176px)" radius="var(--radius-lg)" />
+          <span className="absolute -bottom-10 left-5 flex size-20 items-center justify-center overflow-hidden rounded-card border border-line-subtle bg-white shadow-card md:left-8">
+            {company.logo ? (
+              <img src={company.logo} alt={`Logotipo de ${company.name}`} className="max-h-[78%] max-w-[78%] object-contain" />
+            ) : (
+              <span aria-hidden="true" className="font-heading text-h2 text-fg-heading">{company.name[0]}</span>
+            )}
+          </span>
+        </div>
+        <div className="flex flex-col gap-3 px-5 pt-14 md:px-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-fg-muted">{company.name}</span>
+            <StatusBadge tone="neutral">Ejemplo</StatusBadge>
           </div>
-        </section>
+          <h1 className="text-h2 font-heading text-fg-heading md:text-h1">{o.title}</h1>
+          <p className="text-fg-muted">{`${metaText(o)} · ${closesText(o)}`}</p>
+        </div>
+      </header>
 
-        {blocks.map((b) => (
-          <section key={b.title} className="flex flex-col gap-3 rounded-card border border-line-subtle bg-surface-card p-6">
-            <h2 className="m-0 font-heading text-[17px] font-[600] text-fg-heading">{b.title}</h2>
-            <ul className="m-0 flex list-disc flex-col gap-2 pl-5 text-fg-body">
-              {b.items.map((i) => <li key={i}>{i}</li>)}
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_335px] md:gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
+          <section aria-labelledby="role" className="flex flex-col gap-4 rounded-card border border-line-subtle bg-surface-card p-6">
+            <h2 id="role" className="text-h3 font-heading text-fg-heading">Tu papel en el equipo.</h2>
+            <p className="text-fg-body">{role.intro}</p>
+            <ul className="flex flex-col gap-3">
+              {role.items.map((item) => (
+                <li key={item} className="flex items-start gap-3 text-fg-body">
+                  <span className="mt-0.5 text-fg-accent">
+                    <Icon name="check" size={16} />
+                  </span>
+                  {item}
+                </li>
+              ))}
             </ul>
           </section>
-        ))}
-      </div>
 
-      <aside aria-labelledby="next" className="flex flex-col gap-5 self-start rounded-card border border-line-subtle bg-surface-card p-6 lg:sticky lg:top-40">
-        <div className="flex flex-col gap-2">
-          <p className="eyebrow m-0 text-fg-accent uppercase">Tu próximo paso</p>
-          <h2 id="next" className="m-0 font-heading text-[17px] font-[600] text-fg-heading">Muéstrales lo que puedes aportar.</h2>
+          <section aria-labelledby="looking" className="flex flex-col gap-4 rounded-card border border-line-subtle bg-surface-card p-6">
+            <h2 id="looking" className="text-h3 font-heading text-fg-heading">Lo que buscamos.</h2>
+            <ul className="flex flex-col gap-3">
+              {lookingFor.map((item) => (
+                <li key={item} className="flex items-start gap-3 text-fg-body">
+                  <span className="mt-0.5 text-fg-accent">
+                    <Icon name="check" size={16} />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-labelledby="process" className="flex flex-col gap-4 rounded-card border border-line-subtle bg-surface-card p-6">
+            <h2 id="process" className="text-h3 font-heading text-fg-heading">Cómo sería el proceso.</h2>
+            <ol className="flex flex-col gap-3">
+              {steps.map((step, i) => (
+                <li key={step} className="flex items-start gap-3 text-fg-body">
+                  <span className="font-heading text-fg-heading">{i + 1}.</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </section>
         </div>
-        <dl className="m-0 flex flex-col gap-3 text-sm">
-          <div className="flex justify-between gap-4"><dt className="text-fg-muted">Empresa</dt><dd className="m-0 text-fg-body">{o.companyName}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-fg-muted">Modalidad</dt><dd className="m-0 text-fg-body">{o.modality}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-fg-muted">Tipo</dt><dd className="m-0 text-fg-body">{o.type}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-fg-muted">Cierre</dt><dd className="m-0 text-fg-body">{o.closes}</dd></div>
-        </dl>
-        <Button href={`/talent/opportunities/${o.slug}/apply`} variant="primary" fullWidth iconAfter="arrow-right">Preparar candidatura</Button>
-        <SaveLater slug={o.slug} />
-      </aside>
+
+        <aside>
+          <NextStepPanel userId={session.userId} opportunity={o} />
+        </aside>
+      </div>
     </div>
   );
 }

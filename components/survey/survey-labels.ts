@@ -1,4 +1,4 @@
-import { formatDate, formatList } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import type { SurveySummaryVM } from '@/lib/models/survey';
 
 /* Textos de estado y motivo de una encuesta, compartidos por la lista, el detalle y el inicio. Sin datos ni efectos. */
@@ -25,7 +25,7 @@ export const stateBadge: Record<RowState, { label: string; tone: 'neutral' | 'na
 };
 
 export const stateAction: Record<RowState, string> = {
-  open: 'Responder',
+  open: 'Participar',
   'in-progress': 'Continuar',
   upcoming: 'Ver resumen',
   closed: 'Ver resumen',
@@ -48,7 +48,3 @@ export function dateNote(s: SurveySummaryVM): string | undefined {
 }
 
 export const questionsText = (n: number) => `${n} ${n === 1 ? 'pregunta' : 'preguntas'}`;
-
-/* "Datalia, 5 preguntas y 4 min" para una línea de apoyo. */
-export const metaText = (s: SurveySummaryVM) =>
-  formatList([s.publisher.name, questionsText(s.questionCount), `${s.estimatedMinutes} min`]);

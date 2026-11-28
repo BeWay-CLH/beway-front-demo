@@ -86,7 +86,7 @@ themes before saying it is done.
   (`bg-surface-card`, `text-fg-body`, `border-line-control`, `rounded-card`, `shadow-card`, `text-h1`, `font-heading`);
   ver tabla en `README.md`. No uses la paleta por defecto de Tailwind ni valores arbitrarios de color (`bg-[#123456]`).
 - Los componentes de `@ds` son de cliente. En páginas de servidor no pases `onClick`: usa `NavButton` o haz la página de cliente.
-- Datos en `data/mock.ts`. Páginas solo con estructura y estilo; nada de lógica de negocio.
+- Datos en `data/fixtures/`. Páginas solo con estructura y estilo; nada de lógica de negocio.
 - `design-system/` se edita solo con autorización del usuario (D1, 2026-11-05). Cada cambio va a `docs/correcciones-visuales/DS_CAMBIOS.md`. Si falta un componente o token, avísale al usuario para agregarlo al design system.
 
 ## Arquitectura, plan y documentación del frontend
@@ -94,7 +94,7 @@ themes before saying it is done.
 Antes de crear o mover rutas, lee `docs/frontend/README.md`: orden de lectura, estado de los bloques A–G,
 Definition of Done y qué documentos actualizar al terminar. Resumen:
 
-- Cuatro espacios: `app/(public)`, `app/(auth)`, `app/talent`, `app/admin` (Company llega en el bloque G), más `app/(shared)` para
+- Cuatro espacios: `app/(public)`, `app/(auth)`, `app/talent`, `app/admin`, `app/company`, más `app/(shared)` para
   pantallas que ven visitantes y miembros con la misma URL (`/companies`, `/u/[username]`). Todos usan la misma
   cabecera (`components/shells/AppHeader.tsx` + `DemoBar`); no crees cabeceras propias por espacio. **La navegación sigue a
   quien mira, no a la URL** (DEC-030): si una pantalla se abre desde dos espacios, va en `(shared)`, nunca duplicada.

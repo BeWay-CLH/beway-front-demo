@@ -15,6 +15,14 @@ export const demoAccounts = {
     displayName: 'Marcos Gil',
     roles: ['talent'],
   },
+  /* Representante de Datalia: solo el espacio Empresa. Sin Talent, así que /talent/* le muestra lo que ve un visitante con sesión. */
+  elena: {
+    userId: 'usr-elena-ruiz',
+    username: 'elena-ruiz',
+    displayName: 'Elena Ruiz',
+    roles: ['company'],
+    companyId: 'cmp-datalia',
+  },
 } satisfies Record<string, Session>;
 
 export type DemoAccountId = keyof typeof demoAccounts;

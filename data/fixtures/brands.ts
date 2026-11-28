@@ -1,146 +1,400 @@
-/* Composición de las 17 fichas corporativas (guía de correcciones, 03 y anexo 17). Solo es diseño: arquetipo de hero, colores,
-   altura, titular, fuentes y orden de bloques. Los textos y los datos de cada ficha vienen del paquete de Tarea 2
-   (`data/seed/`, DEC-060). El nombre se conserva porque retos, oportunidades y cursos lo usan para mostrar al proveedor. */
+import type { CompanyBrandVM, CompanyModuleVM, CompanyRecord, CompanySectionKind, CompanySectionVM } from '@/lib/models/company';
+import { logo } from './logo';
 
-export type Archetype = 'photo' | 'plate' | 'tilt' | 'field';
+/* Las 17 marcas de la guía (fase 03, anexo). Datos ficticios: nombres reales (DEC-043), textos y contenido de
+   ejemplo. Logos y portadas son placeholders TODO(seed): color e iniciales vía `logo()`, nunca logos dibujados.
+   Cada ficha tiene su composición (`brand.layout`), paleta, tipografía, altura de hero, H1, orden real de bloques
+   (`sections`) y menú local (`localMenu`), según la tabla del anexo.
+   Ningún bloque lleva contenido aquí: todos entran `pending` ("Próximamente") y `lib/services/companies.ts` decide
+   con los catálogos reales cuáles tienen registros y enlazan. Sin cifras inventadas: Retos y Vacantes salen de
+   los catálogos (o "—"), no de este fichero. */
 
-/* Bloques de una ficha. Los de recursos (`herramientas`, `servicios`, `ecosistema`, `tienda`) muestran los enlaces de la
-   empresa; `recursos` se añade cuando la composición no tiene ninguno de ellos (DEC-062). */
-export type SectionKind =
-  | 'sobre' | 'curso' | 'challenges' | 'miniproyectos' | 'oportunidades' | 'encuestas' | 'embajadores'
-  | 'ecommerce' | 'servicios' | 'herramientas' | 'becas' | 'cierre' | 'tienda' | 'ecosistema' | 'marcas' | 'brandstorm'
-  | 'grados' | 'recursos';
-
-export type BrandRecord = {
-  slug: string;
-  /* Nombre para mostrar. Lo usan también los retos, las oportunidades y los cursos (DEC-061). */
-  name: string;
-  archetype: Archetype;
-  palette: { base: string; cta: string; ctaText: string };
-  heroHeight: number;
-  h1: { size: number; lineHeight: number; weight: number };
-  /* Arial para McGraw Hill y SILBON según 03; el resto, Manrope en titulares y DM Sans en cuerpo. */
-  headingFont: 'manrope' | 'arial';
-  bodyFont: 'dm' | 'arial';
-  /* Orden real de los bloques (no el del menú). */
-  sections: SectionKind[];
-  /* Orden del menú local (anclas bajo el hero). Si no se indica, es el mismo que el real. */
-  localMenu?: SectionKind[];
+const TITLE: Partial<Record<CompanySectionKind, string>> = {
+  courses: 'Certificaciones',
+  challenges: 'Challenges',
+  miniprojects: 'Miniproyectos',
+  opportunities: 'Oportunidades profesionales',
+  surveys: 'Encuestas',
+  ambassadors: 'Embajadores',
+  ecommerce: 'Ecommerce',
+  services: 'Servicios',
+  tools: 'Herramientas',
+  ecosystem: 'Ecosistema',
+  scholarships: 'Becas y ventajas',
 };
 
-const common: SectionKind[] = ['sobre', 'curso', 'challenges', 'miniproyectos', 'oportunidades', 'encuestas', 'embajadores'];
-const menuCommon: SectionKind[] = ['sobre', 'curso', 'challenges', 'miniproyectos', 'embajadores', 'ecommerce', 'oportunidades', 'encuestas', 'recursos'];
+type Spec = {
+  slug: string;
+  name: string;
+  category: string;
+  categoryIcon: string;
+  about: string;
+  sector: string;
+  seat: string;
+  brand: CompanyBrandVM;
+  /* Orden real de los bloques (con título opcional). */
+  sections: Array<[CompanySectionKind, string?]>;
+  /* Orden del menú local (el de la guía, que no siempre coincide con el orden real). */
+  localMenu: CompanySectionKind[];
+};
 
-export const brands: BrandRecord[] = [
+/* Iniciales de las palabras con mayúscula ("Centro de Estudios Garrigues" → "CEG"); en una palabra, sus tres primeras letras. */
+const initials = (name: string) => {
+  const words = name.replace(/[^A-Za-zÀ-ÿ\s]/g, '').split(/\s+/).filter(Boolean);
+  const letters = words.length > 1 ? words.filter((w) => /^[A-ZÀ-Þ]/.test(w)).map((w) => w[0]) : [...words[0].slice(0, 3)];
+  return letters.join('').toUpperCase().slice(0, 3);
+};
+
+function sectionsFor(s: Spec): CompanySectionVM[] {
+  return s.sections.map(([kind, title]) => {
+    if (kind === 'summary') {
+      return {
+        kind,
+        title: title ?? `Sobre ${s.name}`,
+        body: s.about,
+        items: [
+          { label: 'Sector', value: s.sector },
+          { label: 'Sede central', value: s.seat },
+        ],
+      };
+    }
+    return { kind, title: title ?? TITLE[kind] ?? kind, pending: true };
+  });
+}
+
+function recordFor(s: Spec): CompanyRecord {
+  const sections = sectionsFor(s);
+  /* Sobre fondo oscuro, el placeholder de logo va en color de acción; el resto, en el color base. */
+  const onDark = s.brand.layout === 'field-mark' || s.brand.layout === 'mark-right';
+  return {
+    id: `cmp-${s.slug}`,
+    slug: s.slug,
+    name: s.name,
+    category: s.category,
+    categoryIcon: s.categoryIcon,
+    description: s.about,
+    logo: logo(initials(s.name), onDark ? s.brand.palette.cta : s.brand.palette.base),
+    stats: [],
+    status: 'published',
+    lastReviewedAt: '2026-11-10',
+    modules: sections.filter((m): m is CompanyModuleVM => m.kind === 'summary'),
+    sections,
+    sources: [],
+    brand: s.brand,
+    localMenu: s.localMenu,
+  };
+}
+
+const specs: Spec[] = [
   {
-    slug: 'instituto-bme', name: 'Instituto BME',
-    archetype: 'photo', palette: { base: '#07182F', cta: '#0751A0', ctaText: '#FFFFFF' }, heroHeight: 592,
-    h1: { size: 68, lineHeight: 72.76, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'ecommerce', 'recursos'],
-    localMenu: menuCommon,
+    slug: 'instituto-bme',
+    name: 'Instituto BME',
+    category: 'Finanzas',
+    categoryIcon: 'landmark',
+    about: 'Formación del mercado financiero español: cursos, retos y miniproyectos para quien quiere entrar en bolsa.',
+    sector: 'Formación financiera',
+    seat: 'Madrid',
+    brand: {
+      layout: 'full',
+      palette: { base: '#07182F', cta: '#0751A0', ctaText: '#FFFFFF' },
+      font: 'brand',
+      heroHeight: 592,
+      h1: { size: 68, lineHeight: 72.76, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['ecommerce']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'ecommerce', 'opportunities', 'surveys'],
   },
   {
-    slug: 'mcgraw-hill', name: 'McGraw Hill',
-    archetype: 'plate', palette: { base: '#0D0D10', cta: '#E51620', ctaText: '#FFFFFF' }, heroHeight: 550,
-    h1: { size: 64, lineHeight: 68.48, weight: 800 }, headingFont: 'arial', bodyFont: 'arial',
-    sections: [...common, 'ecommerce', 'recursos'],
-    localMenu: menuCommon,
+    slug: 'mcgraw-hill',
+    name: 'McGraw Hill',
+    category: 'Educación',
+    categoryIcon: 'book-open',
+    about: 'Editorial educativa con catálogo propio y retos para estudiantes de último curso.',
+    sector: 'Edición educativa',
+    seat: 'Nueva York',
+    brand: {
+      layout: 'mark-right',
+      palette: { base: '#0D0D10', cta: '#E51620', ctaText: '#FFFFFF' },
+      font: 'arial',
+      heroHeight: 550,
+      h1: { size: 64, lineHeight: 68.48, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['ecommerce', 'Catálogo editorial']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'ecommerce', 'opportunities', 'surveys'],
   },
   {
-    slug: 'garrigues', name: 'Centro de Estudios Garrigues',
-    archetype: 'photo', palette: { base: '#111B22', cta: '#E8E0D3', ctaText: '#111B22' }, heroHeight: 599,
-    h1: { size: 64, lineHeight: 68.48, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: ['sobre', 'curso', 'challenges', 'oportunidades', 'encuestas', 'embajadores', 'grados', 'recursos'],
-    localMenu: ['sobre', 'curso', 'challenges', 'grados', 'embajadores', 'oportunidades', 'encuestas', 'recursos'],
+    slug: 'garrigues',
+    name: 'Centro de Estudios Garrigues',
+    category: 'Derecho',
+    categoryIcon: 'scale',
+    about: 'Centro de formación jurídica y empresarial con cursos y un caso práctico de derecho para profesionales.',
+    sector: 'Formación jurídica',
+    seat: 'Madrid',
+    brand: {
+      layout: 'strip',
+      palette: { base: '#111B22', cta: '#E8E0D3', ctaText: '#111B22' },
+      font: 'brand',
+      heroHeight: 599.21,
+      h1: { size: 64, lineHeight: 68.48, weight: 800 },
+    },
+    /* Grados y másteres enlazan fuera solo si el dato trae URL real: aquí no la trae, así que es "Próximamente". */
+    sections: [['summary', 'El Centro'], ['courses'], ['challenges', 'Caso jurídico'], ['opportunities'], ['surveys'], ['ambassadors'], ['ecommerce', 'Grados y másteres']],
+    localMenu: ['summary', 'courses', 'challenges', 'ambassadors', 'opportunities', 'surveys'],
   },
   {
-    slug: 'google', name: 'Google',
-    archetype: 'plate', palette: { base: '#101114', cta: '#1A73E8', ctaText: '#FFFFFF' }, heroHeight: 560,
-    h1: { size: 44, lineHeight: 51.04, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'herramientas'],
-    localMenu: menuCommon,
+    slug: 'google',
+    name: 'Google',
+    category: 'Tecnología',
+    categoryIcon: 'cpu',
+    about: 'Compañía de tecnología que propone a la comunidad un reto de 72 horas y tres miniproyectos abiertos.',
+    sector: 'Tecnología',
+    seat: 'Mountain View',
+    brand: {
+      layout: 'mark-right',
+      palette: { base: '#101114', cta: '#1A73E8', ctaText: '#FFFFFF' },
+      font: 'brand',
+      heroHeight: 560,
+      h1: { size: 44, lineHeight: 51.04, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges', 'Flash Challenge 72 h'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['tools']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'tools', 'opportunities', 'surveys'],
   },
   {
-    slug: 'ibm', name: 'IBM',
-    archetype: 'field', palette: { base: '#001141', cta: '#0F62FE', ctaText: '#FFFFFF' }, heroHeight: 611,
-    h1: { size: 59, lineHeight: 64.31, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'cierre', 'recursos'],
-    localMenu: ['sobre', 'curso', 'challenges', 'miniproyectos', 'embajadores', 'ecosistema', 'oportunidades', 'encuestas'],
+    slug: 'ibm',
+    name: 'IBM',
+    category: 'Tecnología',
+    categoryIcon: 'cpu',
+    about: 'Consultoría tecnológica con hackathons de inteligencia artificial y recursos abiertos a la comunidad.',
+    sector: 'Consultoría tecnológica',
+    seat: 'Armonk',
+    brand: {
+      layout: 'field-mark',
+      palette: { base: '#001141', cta: '#0F62FE', ctaText: '#FFFFFF' },
+      font: 'brand',
+      heroHeight: 610.52,
+      h1: { size: 59, lineHeight: 64.31, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges', 'Watsonx Hackathons'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors', 'Embajadoras'], ['ecosystem', 'Recursos IBM']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'ecosystem', 'opportunities', 'surveys'],
   },
   {
-    slug: 'auren', name: 'Auren',
-    archetype: 'plate', palette: { base: '#0D0D10', cta: '#E2231A', ctaText: '#FFFFFF' }, heroHeight: 550,
-    h1: { size: 64, lineHeight: 68.48, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'servicios'],
+    slug: 'auren',
+    name: 'Auren',
+    category: 'Consultoría',
+    categoryIcon: 'briefcase',
+    about: 'Firma de servicios profesionales con retos de consultoría y miniproyectos para equipos jóvenes.',
+    sector: 'Servicios profesionales',
+    seat: 'Madrid',
+    brand: {
+      layout: 'mark-right',
+      palette: { base: '#0D0D10', cta: '#E2231A', ctaText: '#FFFFFF' },
+      font: 'brand',
+      heroHeight: 550,
+      h1: { size: 64, lineHeight: 68.48, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['services', 'Servicios Auren']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'services', 'opportunities', 'surveys'],
   },
   {
-    slug: 'pwc', name: 'PwC',
-    archetype: 'plate', palette: { base: '#151515', cta: '#FD5108', ctaText: '#FFFFFF' }, heroHeight: 580,
-    h1: { size: 62, lineHeight: 66.34, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'servicios'],
+    slug: 'pwc',
+    name: 'PwC',
+    category: 'Consultoría',
+    categoryIcon: 'briefcase',
+    about: 'Red de firmas de auditoría y consultoría con un reto de entrada y miniproyectos sobre casos reales.',
+    sector: 'Auditoría y consultoría',
+    seat: 'Madrid',
+    brand: {
+      layout: 'mark-right',
+      palette: { base: '#151515', cta: '#FD5108', ctaText: '#151515' },
+      font: 'brand',
+      heroHeight: 580,
+      h1: { size: 62, lineHeight: 66.34, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['services', 'Explora PwC']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'services', 'opportunities', 'surveys'],
   },
   {
-    slug: 'deloitte', name: 'Deloitte',
-    archetype: 'field', palette: { base: '#101410', cta: '#86BC25', ctaText: '#101410' }, heroHeight: 590,
-    h1: { size: 63, lineHeight: 67.02, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'servicios'],
+    slug: 'deloitte',
+    name: 'Deloitte',
+    category: 'Consultoría',
+    categoryIcon: 'briefcase',
+    about: 'Firma de auditoría y servicios financieros con un reto financiero y programas de auditoría para talento junior.',
+    sector: 'Auditoría',
+    seat: 'Londres',
+    brand: {
+      layout: 'field-mark',
+      palette: { base: '#101410', cta: '#86BC25', ctaText: '#101410' },
+      font: 'brand',
+      heroHeight: 590.1,
+      h1: { size: 62.64, lineHeight: 67.02, weight: 800 },
+    },
+    sections: [['summary'], ['courses', 'Auditoría financiera'], ['challenges', 'Financial Challenge'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['services']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'services', 'opportunities', 'surveys'],
   },
   {
-    slug: 'santander', name: 'Banco Santander',
-    archetype: 'tilt', palette: { base: '#141519', cta: '#EC0000', ctaText: '#FFFFFF' }, heroHeight: 558,
-    h1: { size: 63, lineHeight: 68.67, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: ['sobre', 'curso', 'challenges', 'oportunidades', 'encuestas', 'embajadores', 'becas', 'recursos'],
+    slug: 'santander',
+    name: 'Banco Santander',
+    category: 'Finanzas',
+    categoryIcon: 'landmark',
+    about: 'Banco con un reto de finanzas abiertas y becas para talento universitario. Sin miniproyectos publicados.',
+    sector: 'Banca',
+    seat: 'Madrid',
+    brand: {
+      layout: 'tilted-card',
+      palette: { base: '#141519', cta: '#EC0000', ctaText: '#FFFFFF' },
+      font: 'brand',
+      heroHeight: 557.98,
+      h1: { size: 63, lineHeight: 68.67, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges', 'Challenge Openbank'], ['opportunities'], ['surveys'], ['ambassadors'], ['scholarships', 'Becas y ventajas']],
+    localMenu: ['summary', 'courses', 'challenges', 'ambassadors', 'scholarships', 'opportunities', 'surveys'],
   },
   {
-    slug: 'revolut', name: 'Revolut',
-    archetype: 'tilt', palette: { base: '#070B15', cta: '#1652F0', ctaText: '#FFFFFF' }, heroHeight: 605,
-    h1: { size: 68, lineHeight: 71.74, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'servicios'],
+    slug: 'revolut',
+    name: 'Revolut',
+    category: 'Finanzas',
+    categoryIcon: 'landmark',
+    about: 'Banca digital con un campus challenge y tres miniproyectos para perfiles de producto y datos.',
+    sector: 'Banca digital',
+    seat: 'Londres',
+    brand: {
+      layout: 'field-mark',
+      palette: { base: '#070B15', cta: '#1652F0', ctaText: '#FFFFFF' },
+      font: 'brand',
+      heroHeight: 605,
+      h1: { size: 67.68, lineHeight: 71.74, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges', 'Campus Challenge'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['services']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'services', 'opportunities', 'surveys'],
   },
   {
-    slug: 'loreal', name: "L'Oréal",
-    archetype: 'photo', palette: { base: '#161616', cta: '#FFFFFF', ctaText: '#161616' }, heroHeight: 600,
-    h1: { size: 64, lineHeight: 69.76, weight: 750 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: ['sobre', 'curso', 'brandstorm', 'miniproyectos', 'oportunidades', 'encuestas', 'embajadores', 'marcas'],
-    localMenu: ['sobre', 'curso', 'brandstorm', 'miniproyectos', 'embajadores', 'marcas', 'oportunidades', 'encuestas'],
+    slug: 'loreal',
+    name: "L'Oréal",
+    category: 'Consumo',
+    categoryIcon: 'shopping-bag',
+    about: 'Grupo de belleza con un reto de marca, tres miniproyectos y un catálogo de sus marcas.',
+    sector: 'Belleza',
+    seat: 'París',
+    brand: {
+      layout: 'plate',
+      palette: { base: '#161616', cta: '#FFFFFF', ctaText: '#161616' },
+      font: 'brand',
+      heroHeight: 600,
+      h1: { size: 64, lineHeight: 69.76, weight: 750 },
+      ctaInverse: true,
+    },
+    sections: [['summary'], ['courses'], ['challenges', 'Brandstorm'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors', 'Embajadoras'], ['ecosystem', 'Sus marcas']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'ecosystem', 'opportunities', 'surveys'],
   },
   {
-    slug: 'mckinsey', name: 'McKinsey & Company',
-    archetype: 'plate', palette: { base: '#051C2C', cta: '#2251FF', ctaText: '#FFFFFF' }, heroHeight: 624,
-    h1: { size: 65, lineHeight: 69.98, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'ecosistema'],
+    slug: 'mckinsey',
+    name: 'McKinsey & Company',
+    category: 'Consultoría',
+    categoryIcon: 'briefcase',
+    about: 'Consultora estratégica con un reto individual y tres miniproyectos sobre estrategia y datos.',
+    sector: 'Consultoría estratégica',
+    seat: 'Nueva York',
+    brand: {
+      layout: 'plate',
+      palette: { base: '#051C2C', cta: '#2251FF', ctaText: '#FFFFFF' },
+      font: 'brand',
+      heroHeight: 623.84,
+      h1: { size: 64.8, lineHeight: 69.98, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges', 'Challenge individual'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['ecosystem', 'Ecosistema McKinsey']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'ecosystem', 'opportunities', 'surveys'],
   },
   {
-    slug: 'netflix', name: 'Netflix',
-    archetype: 'plate', palette: { base: '#0D0D10', cta: '#E50914', ctaText: '#FFFFFF' }, heroHeight: 565,
-    h1: { size: 61, lineHeight: 65.27, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'ecommerce', 'recursos'],
-    localMenu: menuCommon,
+    slug: 'netflix',
+    name: 'Netflix',
+    category: 'Medios',
+    categoryIcon: 'tv',
+    about: 'Plataforma de entretenimiento con cursos de producción, retos internos y una tienda de merchandising.',
+    sector: 'Entretenimiento',
+    seat: 'Los Gatos',
+    brand: {
+      layout: 'mark-right',
+      palette: { base: '#0D0D10', cta: '#E50914', ctaText: '#FFFFFF' },
+      font: 'brand',
+      heroHeight: 565,
+      h1: { size: 61, lineHeight: 65.27, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['ecommerce', 'Netflix Shop']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'ecommerce', 'opportunities', 'surveys'],
   },
   {
-    slug: 'silbon', name: 'SILBON',
-    archetype: 'photo', palette: { base: '#102638', cta: '#FFFFFF', ctaText: '#102638' }, heroHeight: 640,
-    h1: { size: 68, lineHeight: 72.08, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'tienda'],
+    slug: 'silbon',
+    name: 'SILBON',
+    category: 'Moda',
+    categoryIcon: 'shirt',
+    about: 'Marca editorial de moda con sede frente al Duomo, un reto de colección y tres miniproyectos.',
+    sector: 'Moda',
+    seat: 'Milán',
+    brand: {
+      layout: 'plate',
+      palette: { base: '#102638', cta: '#FFFFFF', ctaText: '#102638' },
+      font: 'arial',
+      heroHeight: 639.72,
+      h1: { size: 68, lineHeight: 72.08, weight: 800 },
+      ctaInverse: true,
+    },
+    sections: [['summary'], ['courses'], ['challenges', 'Next Collection Challenge'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['ecommerce', 'Tienda']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'ecommerce', 'opportunities', 'surveys'],
   },
   {
-    slug: 'atresmedia', name: 'Atresmedia',
-    archetype: 'tilt', palette: { base: '#111B23', cta: '#72D9DF', ctaText: '#111B23' }, heroHeight: 586,
-    h1: { size: 62, lineHeight: 65.64, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'ecosistema'],
+    slug: 'atresmedia',
+    name: 'Atresmedia',
+    category: 'Medios',
+    categoryIcon: 'tv',
+    about: 'Grupo audiovisual con dos cursos, el Efecto MIL y tres miniproyectos de contenidos.',
+    sector: 'Audiovisual',
+    seat: 'Madrid',
+    brand: {
+      layout: 'color-block',
+      palette: { base: '#111B23', cta: '#72D9DF', ctaText: '#111B23' },
+      font: 'brand',
+      heroHeight: 585.83,
+      h1: { size: 61.92, lineHeight: 65.64, weight: 800 },
+    },
+    sections: [['summary'], ['courses', 'Cursos'], ['challenges', 'Efecto MIL'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['ecosystem', 'Explora Atresmedia']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'ecosystem', 'opportunities', 'surveys'],
   },
   {
-    slug: 'heineken', name: 'HEINEKEN',
-    archetype: 'photo', palette: { base: '#002718', cta: '#C3ED9F', ctaText: '#002718' }, heroHeight: 570,
-    h1: { size: 65, lineHeight: 69.34, weight: 700 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'servicios', 'cierre'],
+    slug: 'heineken',
+    name: 'HEINEKEN',
+    category: 'Consumo',
+    categoryIcon: 'shopping-bag',
+    about: 'Cervecera con una fábrica abierta a retos de producción y tres miniproyectos de operaciones.',
+    sector: 'Consumo',
+    seat: 'Ámsterdam',
+    brand: {
+      layout: 'color-block',
+      palette: { base: '#002718', cta: '#C3ED9F', ctaText: '#002718' },
+      font: 'brand',
+      heroHeight: 570,
+      h1: { size: 64.8, lineHeight: 69.34, weight: 700 },
+    },
+    sections: [['summary'], ['courses'], ['challenges', 'Brewhouse'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['services', 'Recursos de la compañía']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'services', 'opportunities', 'surveys'],
   },
   {
-    slug: 'mapfre', name: 'Mapfre',
-    archetype: 'photo', palette: { base: '#211317', cta: '#FF002D', ctaText: '#FFFFFF' }, heroHeight: 590,
-    h1: { size: 63, lineHeight: 67.65, weight: 800 }, headingFont: 'manrope', bodyFont: 'dm',
-    sections: [...common, 'servicios'],
+    slug: 'mapfre',
+    name: 'Mapfre',
+    category: 'Seguros',
+    categoryIcon: 'shield',
+    about: 'Aseguradora con un reto de análisis de siniestros y tres miniproyectos de seguros.',
+    sector: 'Seguros',
+    seat: 'Majadahonda',
+    brand: {
+      layout: 'plate',
+      palette: { base: '#211317', cta: '#FF002D', ctaText: '#211317' },
+      font: 'brand',
+      heroHeight: 590,
+      h1: { size: 62.64, lineHeight: 67.65, weight: 800 },
+    },
+    sections: [['summary'], ['courses'], ['challenges', 'bugaMAP'], ['miniprojects'], ['opportunities'], ['surveys'], ['ambassadors'], ['services', 'Explora Mapfre']],
+    localMenu: ['summary', 'courses', 'challenges', 'miniprojects', 'ambassadors', 'services', 'opportunities', 'surveys'],
   },
 ];
 
-export const brandBySlug = (slug: string) => brands.find((b) => b.slug === slug);
+export const brandRecords: CompanyRecord[] = specs.map(recordFor);

@@ -17,7 +17,16 @@ export type ProfileFormVM = {
   interests: string[];
   /* Declaradas por la persona. Nunca "verificadas" (OI-009, DEC-021). */
   skills: string[];
+  /* Bloque CV (ficha 24). Sin campo en la API todavía: se guardan solo en la demo (BE-005, PENDIENTES). */
+  specialty?: string;
+  languages?: string;
 };
+
+/* Ejemplos del bloque "Validated Skills" (ficha 25). Rotulados como "Ejemplo": no son habilidades verificadas. */
+export type ValidatedSkillVM = { id: string; skill: string; source: string; level: string };
+
+/* Ejemplos de "Proof of Work" (ficha 25). El enlace de evidencia lo aporta la persona: aquí no hay destino. */
+export type ProofOfWorkVM = { id: string; category: string; title: string; description: string; status: string };
 
 /* Lo que se muestra de un perfil. Sin datos de cuenta: correo ni notificaciones. */
 export type ProfileCardVM = ProfileFormVM & { username: string };

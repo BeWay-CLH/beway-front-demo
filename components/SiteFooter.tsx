@@ -14,6 +14,7 @@ export function SiteFooter() {
         { label: 'Privacidad', href: '/privacy' },
         { label: 'Términos', href: '/terms' },
         { label: 'Contacto', href: '/contact' },
+        { label: 'Ayuda', href: '/ayuda' },
       ]}
     />
   );

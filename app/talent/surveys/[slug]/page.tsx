@@ -27,7 +27,7 @@ export default async function SurveyPage({ params }: Props) {
   const { survey } = page;
 
   return (
-    <div className="mx-auto flex w-full max-w-275 flex-col gap-8 px-4 py-8 md:px-6 md:py-10">
+    <div className="mx-auto flex w-full max-w-[750px] flex-col gap-8 px-4 py-8 md:px-6 md:py-10">
       <header className="flex flex-col gap-4">
         <Breadcrumbs
           aria-label="Ruta de navegación"

@@ -1,13 +1,17 @@
 'use client';
 
-import { useState, useTransition, type FormEvent } from 'react';
-import { Alert, Button, Dialog, Field, Icon, IconButton, Input, Tag, Textarea } from '@ds';
+import { useRef, useState, useTransition, type FormEvent, type MouseEvent } from 'react';
+import { Avatar, Button, Dialog, Field, IconButton, Input, Tag, Textarea } from '@ds';
 import { NavButton } from '@/components/NavButton';
-import { FormSection } from '@/components/forms/FormSection';
+import { PitchCard } from '@/components/profile/PitchCard';
+import { ProfileSideRail } from '@/components/profile/ProfileSideRail';
+import { ProfileSummary } from '@/components/profile/ProfileSummary';
 import { interestOptions } from '@/data/fixtures/profiles';
 import { saveOwnProfile } from '@/lib/actions/profile';
 import { completionOf } from '@/lib/completion';
-import type { CompletionItem, EducationVM, ExperienceVM, ProfileFormVM } from '@/lib/models/profile';
+import type { ActivityRowVM } from '@/lib/models/dashboard';
+import type { CredentialVM } from '@/lib/models/course';
+import type { CompletionItem, EducationVM, ExperienceVM, ProfileFormVM, ProfileVisibility } from '@/lib/models/profile';
 
 const ABOUT_MAX = 500;
 const NAME_MIN = 2;
@@ -24,11 +28,30 @@ const missingLabel: Record<CompletionItem, string> = {
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
-export function ProfileEditor({ initial, username }: { initial: ProfileFormVM; username: string }) {
+/* Una tarjeta de bloque: el mismo lenguaje que el resto del perfil (ficha 23). */
+const card = 'flex flex-col gap-5 rounded-card border border-line-subtle bg-surface-card p-6';
+
+/* Edición directa del perfil (fichas 23-24). Un único formulario: el botón de guardar es su `submit`. La universidad de
+   la identidad es la primera formación (D11): ambos campos leen y escriben el mismo dato. */
+export function ProfileEditor({
+  initial,
+  username,
+  visibility,
+  activity,
+  credentials,
+}: {
+  initial: ProfileFormVM;
+  username: string;
+  visibility: ProfileVisibility;
+  activity: ActivityRowVM[];
+  credentials: CredentialVM[];
+}) {
   const [form, setForm] = useState<ProfileFormVM>(initial);
   const [skill, setSkill] = useState('');
   const [nameError, setNameError] = useState<string>();
   const [saved, setSaved] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
   const [pending, startTransition] = useTransition();
 
   const completion = completionOf(form);
@@ -45,6 +68,17 @@ export function ProfileEditor({ initial, username }: { initial: ProfileFormVM; u
   const updateEducation = (id: string, patch: Partial<EducationVM>) =>
     update({ education: form.education.map((e) => (e.id === id ? { ...e, ...patch } : e)) });
 
+  /* Universidad de la identidad = institución de la primera formación. Sin formación, la crea. Si al borrar queda
+     una formación sin carrera, se quita: no queda una formación vacía que cuente como completa. */
+  const setUniversity = (value: string) => {
+    const [first, ...rest] = form.education;
+    if (!first) {
+      if (value) update({ education: [{ id: newId(), title: '', institution: value }] });
+      return;
+    }
+    update({ education: !value && !first.title ? rest : [{ ...first, institution: value }, ...rest] });
+  };
+
   const toggleInterest = (name: string) =>
     update({
       interests: form.interests.includes(name) ? form.interests.filter((i) => i !== name) : [...form.interests, name],
@@ -54,6 +88,17 @@ export function ProfileEditor({ initial, username }: { initial: ProfileFormVM; u
     const value = skill.trim();
     if (value && !form.skills.includes(value)) update({ skills: [...form.skills, value] });
     setSkill('');
+  };
+
+  const openPreview = (event: MouseEvent<HTMLElement>) => {
+    opener.current = event.currentTarget;
+    setPreviewOpen(true);
+  };
+
+  /* Al cerrar, el foco vuelve al botón que abrió la ventana (ficha 26). */
+  const closePreview = () => {
+    setPreviewOpen(false);
+    opener.current?.focus();
   };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -70,248 +115,278 @@ export function ProfileEditor({ initial, username }: { initial: ProfileFormVM; u
     });
   };
 
-  const [preview, setPreview] = useState(false);
+  const recommendation = first
+    ? `Lo que más le falta a tu perfil: ${missingLabel[first]}. Añadirlo ayuda a que una empresa entienda tu recorrido.`
+    : 'Tu perfil está completo. Revísalo como lo ve una empresa.';
 
   return (
-    <form onSubmit={onSubmit} noValidate className="mx-auto flex w-full max-w-275 flex-col px-4 py-8 md:px-6 md:py-10">
-      <header className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-        <div className="flex flex-col gap-3">
-          <h1 className="text-h2 font-heading text-fg-heading md:text-h1">Editar perfil</h1>
-          <p className="text-fg-muted">
-            {first
-              ? `Tu perfil está al ${completion.percent} %. Lo que más le falta: ${missingLabel[first]}.`
-              : 'Tu perfil está completo.'}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3 self-start">
-          <Button type="button" variant="secondary" icon="eye" onClick={() => setPreview(true)}>
-            Vista para empresas
-          </Button>
-          <NavButton href={`/u/${username}`} variant="ghost" iconAfter="arrow-right">
-            Ver perfil
-          </NavButton>
-        </div>
-      </header>
-
-      <div className="mt-8 flex flex-col">
-        <FormSection id="datos-basicos" title="Datos básicos" description="Así te encuentran cuando ven tu perfil.">
-          <Field label="Nombre" htmlFor="pe-name" required error={nameError}>
-            <Input
-              id="pe-name"
-              value={form.displayName}
-              invalid={Boolean(nameError)}
-              autoComplete="name"
-              onChange={(e) => update({ displayName: e.target.value })}
-            />
-          </Field>
-          <Field label="Titular" htmlFor="pe-headline" hint="Una frase sobre lo que haces. Por ejemplo: Analista de datos junior.">
-            <Input id="pe-headline" value={form.headline ?? ''} onChange={(e) => update({ headline: e.target.value })} />
-          </Field>
-          <Field label="Ubicación" htmlFor="pe-location">
-            <Input id="pe-location" value={form.location ?? ''} onChange={(e) => update({ location: e.target.value })} />
-          </Field>
-        </FormSection>
-
-        <section aria-labelledby="pitch-title" className="flex flex-col gap-4 rounded-card border border-line-subtle bg-surface-card p-6">
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 flex-none items-center justify-center rounded-control bg-surface-inverse text-white">
-              <Icon name="video" size={18} />
-            </span>
-            <div className="flex flex-col">
-              <h2 id="pitch-title" className="m-0 font-heading text-[17px] font-[600] text-fg-heading">Mi vídeo pitch.</h2>
-              <span className="text-xs text-fg-muted">Por completar</span>
-            </div>
+    <>
+      {/* scroll-pb: al enfocar un campo bajo la barra de guardar, el navegador lo sube por encima de ella. */}
+      <form onSubmit={onSubmit} noValidate className="mx-auto flex w-full max-w-275 scroll-pb-32 flex-col gap-6 px-4 py-8 md:px-6 md:py-10">
+        <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold tracking-wide text-fg-muted uppercase">Mi perfil y CV</span>
+            <h1 className="text-h2 font-heading text-fg-heading md:text-h1">Que tu recorrido hable por ti.</h1>
+            <p className="text-fg-muted">{first ? `Lo que más le falta: ${missingLabel[first]}.` : 'Tu perfil está completo.'}</p>
           </div>
-          <p className="m-0 text-sm text-fg-body">Haz que te conozcan en un minuto.</p>
-          <div>
-            <Button type="button" variant="secondary" icon="upload" disabled>Subir vídeo</Button>
-          </div>
-          <p className="m-0 text-xs text-fg-muted">Próximamente: la subida de vídeo llega con el backend. La demo no almacena archivos.</p>
-        </section>
-
-        <FormSection id="sobre-ti" title="Sobre ti" description="Unas frases: qué estudias o haces y qué buscas.">
-          <Field label="Presentación" htmlFor="pe-about" hint={`${(form.about ?? '').length} / ${ABOUT_MAX}`}>
-            <Textarea
-              id="pe-about"
-              rows={5}
-              maxLength={ABOUT_MAX}
-              value={form.about ?? ''}
-              onChange={(e) => update({ about: e.target.value })}
-            />
-          </Field>
-        </FormSection>
-
-        <FormSection id="experiencia" title="Experiencia" description="Empieza por tu puesto actual o por el último.">
-          {form.experience.map((e) => (
-            <div key={e.id} className="grid gap-4 border-t border-line-subtle pt-5 first:border-t-0 first:pt-0 md:grid-cols-2">
-              <Field label="Cargo" htmlFor={`exp-role-${e.id}`}>
-                <Input id={`exp-role-${e.id}`} value={e.role} onChange={(ev) => updateExperience(e.id, { role: ev.target.value })} />
-              </Field>
-              <Field label="Organización" htmlFor={`exp-org-${e.id}`}>
-                <Input
-                  id={`exp-org-${e.id}`}
-                  value={e.organization}
-                  onChange={(ev) => updateExperience(e.id, { organization: ev.target.value })}
-                />
-              </Field>
-              <Field label="Desde" htmlFor={`exp-start-${e.id}`}>
-                <Input
-                  id={`exp-start-${e.id}`}
-                  type="month"
-                  value={e.start ?? ''}
-                  onChange={(ev) => updateExperience(e.id, { start: ev.target.value || undefined })}
-                />
-              </Field>
-              <Field label="Hasta" htmlFor={`exp-end-${e.id}`} hint="Déjalo vacío si es tu puesto actual.">
-                <Input
-                  id={`exp-end-${e.id}`}
-                  type="month"
-                  value={e.end ?? ''}
-                  onChange={(ev) => updateExperience(e.id, { end: ev.target.value || undefined })}
-                />
-              </Field>
-              <div className="flex justify-end md:col-span-2">
-                <IconButton
-                  icon="trash-2"
-                  label="Quitar experiencia"
-                  onClick={() => update({ experience: form.experience.filter((x) => x.id !== e.id) })}
-                />
-              </div>
-            </div>
-          ))}
-          <Button
-            type="button"
-            variant="ghost"
-            icon="plus"
-            className="-ml-4 self-start"
-            onClick={() => update({ experience: [...form.experience, { id: newId(), role: '', organization: '' }] })}
-          >
-            Añadir experiencia
-          </Button>
-        </FormSection>
-
-        <FormSection id="formacion" title="Formación" description="Tu grado, máster o curso más relevante.">
-          {form.education.map((e) => (
-            <div key={e.id} className="grid gap-4 border-t border-line-subtle pt-5 first:border-t-0 first:pt-0 md:grid-cols-2">
-              <Field label="Título" htmlFor={`edu-title-${e.id}`}>
-                <Input id={`edu-title-${e.id}`} value={e.title} onChange={(ev) => updateEducation(e.id, { title: ev.target.value })} />
-              </Field>
-              <Field label="Centro" htmlFor={`edu-inst-${e.id}`}>
-                <Input
-                  id={`edu-inst-${e.id}`}
-                  value={e.institution}
-                  onChange={(ev) => updateEducation(e.id, { institution: ev.target.value })}
-                />
-              </Field>
-              <div className="flex justify-end md:col-span-2">
-                <IconButton
-                  icon="trash-2"
-                  label="Quitar formación"
-                  onClick={() => update({ education: form.education.filter((x) => x.id !== e.id) })}
-                />
-              </div>
-            </div>
-          ))}
-          <Button
-            type="button"
-            variant="ghost"
-            icon="plus"
-            className="-ml-4 self-start"
-            onClick={() => update({ education: [...form.education, { id: newId(), title: '', institution: '' }] })}
-          >
-            Añadir formación
-          </Button>
-        </FormSection>
-
-        <FormSection id="intereses" title="Intereses" description="Los temas que te interesan. Se ven en tu perfil.">
-          <div role="group" aria-label="Intereses" className="flex flex-wrap gap-2">
-            {interestOptions.map((name) => (
-              <Tag key={name} selected={form.interests.includes(name)} onClick={() => toggleInterest(name)}>
-                {name}
-              </Tag>
-            ))}
-          </div>
-        </FormSection>
-
-        <FormSection title="Habilidades" description="Con tus palabras. Se muestran como declaradas, sin verificar.">
-          {form.skills.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {form.skills.map((s) => (
-                <Tag key={s} onRemove={() => update({ skills: form.skills.filter((x) => x !== s) })}>
-                  {s}
-                </Tag>
-              ))}
-            </div>
-          ) : null}
-          <div className="flex items-end gap-2">
-            <div className="min-w-0 flex-1">
-              <Field label="Añadir habilidad" htmlFor="pe-skill">
-                <Input
-                  id="pe-skill"
-                  value={skill}
-                  onChange={(e) => setSkill(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      addSkill();
-                    }
-                  }}
-                />
-              </Field>
-            </div>
-            <Button type="button" variant="ghost" onClick={addSkill}>
-              Añadir
+          <div className="flex flex-wrap gap-2 self-start">
+            <NavButton href={`/u/${username}`} variant="ghost" iconAfter="arrow-right">
+              Ver perfil
+            </NavButton>
+            <Button type="button" variant="outline" icon="eye" onClick={openPreview}>
+              Vista para empresas
             </Button>
           </div>
-        </FormSection>
-      </div>
+        </header>
 
-      <section aria-labelledby="cv-title" className="mt-8 flex flex-col gap-3 rounded-card border border-dashed border-line-control bg-surface-card p-6">
-        <div className="flex items-center gap-3">
-          <span className="flex size-10 flex-none items-center justify-center rounded-control bg-surface-sunken text-fg-body">
-            <Icon name="file-text" size={18} />
-          </span>
-          <div className="flex flex-col">
-            <h2 id="cv-title" className="m-0 font-heading text-[17px] font-[600] text-fg-heading">Adjunta tu CV.</h2>
-            <span className="text-xs text-fg-muted">PDF. Próximamente: la demo no sube archivos.</span>
+        <div className="grid gap-6 lg:grid-cols-[1.75fr_1fr]">
+          <div className="flex min-w-0 flex-col gap-6">
+            <section aria-labelledby="identity-title" className={card}>
+              <div className="flex items-center gap-5">
+                <Avatar name={form.displayName} size={88} />
+                <div className="flex min-w-0 flex-col gap-1">
+                  <h2 id="identity-title" className="font-heading text-h3 text-fg-heading">{form.displayName || 'Tu nombre'}</h2>
+                  <p className="text-sm text-fg-muted">{`${visibility === 'public' ? 'Perfil público' : 'Perfil privado'}, al ${completion.percent} %`}</p>
+                </div>
+              </div>
+              <div id="datos-basicos" className="grid scroll-mt-32 gap-4 md:grid-cols-2">
+                <Field label="Nombre" htmlFor="pe-name" required error={nameError}>
+                  <Input
+                    id="pe-name"
+                    value={form.displayName}
+                    invalid={Boolean(nameError)}
+                    autoComplete="name"
+                    onChange={(e) => update({ displayName: e.target.value })}
+                  />
+                </Field>
+                <Field label="Titular" htmlFor="pe-headline" hint="Por ejemplo: Analista de datos junior.">
+                  <Input id="pe-headline" value={form.headline ?? ''} onChange={(e) => update({ headline: e.target.value })} />
+                </Field>
+                <Field label="Ubicación" htmlFor="pe-location">
+                  <Input id="pe-location" value={form.location ?? ''} onChange={(e) => update({ location: e.target.value })} />
+                </Field>
+                <Field label="Universidad" htmlFor="pe-university" hint="Es tu primera formación.">
+                  <Input
+                    id="pe-university"
+                    value={form.education[0]?.institution ?? ''}
+                    onChange={(e) => setUniversity(e.target.value)}
+                  />
+                </Field>
+              </div>
+            </section>
+
+            <PitchCard />
+
+            <section aria-labelledby="cv-title" className={card}>
+              <div className="flex flex-col gap-1">
+                <h2 id="cv-title" className="font-heading text-h3 text-fg-heading">Mi CV</h2>
+                <p className="text-sm text-fg-muted">Tu formación, tu experiencia y lo que te interesa. Cada apartado se guarda aparte.</p>
+              </div>
+
+              <div id="sobre-ti" className="scroll-mt-32">
+                <Field label="Presentación" htmlFor="pe-about" hint={`${(form.about ?? '').length} / ${ABOUT_MAX}`}>
+                  <Textarea
+                    id="pe-about"
+                    rows={4}
+                    maxLength={ABOUT_MAX}
+                    value={form.about ?? ''}
+                    onChange={(e) => update({ about: e.target.value })}
+                  />
+                </Field>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field label="Especialidad" htmlFor="pe-specialty">
+                  <Input id="pe-specialty" value={form.specialty ?? ''} onChange={(e) => update({ specialty: e.target.value })} />
+                </Field>
+                <Field label="Idiomas" htmlFor="pe-languages">
+                  <Input id="pe-languages" value={form.languages ?? ''} onChange={(e) => update({ languages: e.target.value })} />
+                </Field>
+              </div>
+
+              <div id="formacion" className="flex scroll-mt-32 flex-col gap-4">
+                <h3 className="font-heading text-fg-heading">Formación</h3>
+                {form.education.map((e) => (
+                  <div key={e.id} className="grid gap-4 border-t border-line-subtle pt-5 first:border-t-0 first:pt-0 md:grid-cols-2">
+                    <Field label="Carrera" htmlFor={`edu-title-${e.id}`}>
+                      <Input id={`edu-title-${e.id}`} value={e.title} onChange={(ev) => updateEducation(e.id, { title: ev.target.value })} />
+                    </Field>
+                    <Field label="Universidad" htmlFor={`edu-inst-${e.id}`}>
+                      <Input
+                        id={`edu-inst-${e.id}`}
+                        value={e.institution}
+                        onChange={(ev) => updateEducation(e.id, { institution: ev.target.value })}
+                      />
+                    </Field>
+                    <div className="flex justify-end md:col-span-2">
+                      <IconButton
+                        icon="trash-2"
+                        label="Quitar formación"
+                        onClick={() => update({ education: form.education.filter((x) => x.id !== e.id) })}
+                      />
+                    </div>
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  icon="plus"
+                  className="-ml-4 self-start"
+                  onClick={() => update({ education: [...form.education, { id: newId(), title: '', institution: '' }] })}
+                >
+                  Añadir formación
+                </Button>
+              </div>
+
+              <div id="experiencia" className="flex scroll-mt-32 flex-col gap-4">
+                <h3 className="font-heading text-fg-heading">Experiencia</h3>
+                {form.experience.map((e) => (
+                  <div key={e.id} className="grid gap-4 border-t border-line-subtle pt-5 first:border-t-0 first:pt-0 md:grid-cols-2">
+                    <Field label="Cargo" htmlFor={`exp-role-${e.id}`}>
+                      <Input id={`exp-role-${e.id}`} value={e.role} onChange={(ev) => updateExperience(e.id, { role: ev.target.value })} />
+                    </Field>
+                    <Field label="Organización" htmlFor={`exp-org-${e.id}`}>
+                      <Input
+                        id={`exp-org-${e.id}`}
+                        value={e.organization}
+                        onChange={(ev) => updateExperience(e.id, { organization: ev.target.value })}
+                      />
+                    </Field>
+                    <Field label="Desde" htmlFor={`exp-start-${e.id}`}>
+                      <Input
+                        id={`exp-start-${e.id}`}
+                        type="month"
+                        value={e.start ?? ''}
+                        onChange={(ev) => updateExperience(e.id, { start: ev.target.value || undefined })}
+                      />
+                    </Field>
+                    <Field label="Hasta" htmlFor={`exp-end-${e.id}`} hint="Déjalo vacío si es tu puesto actual.">
+                      <Input
+                        id={`exp-end-${e.id}`}
+                        type="month"
+                        value={e.end ?? ''}
+                        onChange={(ev) => updateExperience(e.id, { end: ev.target.value || undefined })}
+                      />
+                    </Field>
+                    <div className="flex justify-end md:col-span-2">
+                      <IconButton
+                        icon="trash-2"
+                        label="Quitar experiencia"
+                        onClick={() => update({ experience: form.experience.filter((x) => x.id !== e.id) })}
+                      />
+                    </div>
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  icon="plus"
+                  className="-ml-4 self-start"
+                  onClick={() => update({ experience: [...form.experience, { id: newId(), role: '', organization: '' }] })}
+                >
+                  Añadir experiencia
+                </Button>
+              </div>
+
+              <div id="intereses" className="flex scroll-mt-32 flex-col gap-3">
+                <h3 className="font-heading text-fg-heading">Intereses</h3>
+                <div role="group" aria-label="Intereses" className="flex flex-wrap gap-2">
+                  {interestOptions.map((name) => (
+                    <Tag key={name} selected={form.interests.includes(name)} onClick={() => toggleInterest(name)}>
+                      {name}
+                    </Tag>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <h3 className="font-heading text-fg-heading">Habilidades</h3>
+                <p className="text-sm text-fg-muted">Con tus palabras. Se muestran como declaradas, sin verificar.</p>
+                {form.skills.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {form.skills.map((s) => (
+                      <Tag key={s} onRemove={() => update({ skills: form.skills.filter((x) => x !== s) })}>
+                        {s}
+                      </Tag>
+                    ))}
+                  </div>
+                ) : null}
+                <div className="flex items-end gap-2">
+                  <div className="min-w-0 flex-1">
+                    <Field label="Añadir habilidad" htmlFor="pe-skill">
+                      <Input
+                        id="pe-skill"
+                        value={skill}
+                        onChange={(e) => setSkill(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            addSkill();
+                          }
+                        }}
+                      />
+                    </Field>
+                  </div>
+                  <Button type="button" variant="ghost" onClick={addSkill}>
+                    Añadir
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 rounded-card border border-dashed border-line-control p-5">
+                <h3 className="font-heading text-fg-heading">Adjunta tu CV.</h3>
+                <p className="text-sm text-fg-muted">Todavía no puedes adjuntar un archivo desde la demo.</p>
+                <Button type="button" variant="outline" icon="paperclip" disabled className="self-start">
+                  Adjuntar CV
+                </Button>
+                <span className="text-xs text-fg-muted">Próximamente</span>
+              </div>
+            </section>
+
+            <section aria-labelledby="creds-link-title" className={card}>
+              <div className="flex flex-col gap-1">
+                <h2 id="creds-link-title" className="font-heading text-h3 text-fg-heading">Habilidades, certificaciones y evidencias</h2>
+                <p className="text-sm text-fg-muted">Tienen su propia página: tus habilidades validadas, tus certificaciones y tus pruebas de trabajo.</p>
+              </div>
+              <NavButton href="/talent/credentials" variant="ghost" iconAfter="arrow-right" className="-ml-4 self-start">
+                Ver credenciales
+              </NavButton>
+            </section>
           </div>
-        </div>
-        <div>
-          <Button type="button" variant="secondary" icon="upload" disabled>Elegir archivo</Button>
-        </div>
-      </section>
 
-      <footer className="flex flex-col gap-4 border-t border-line-subtle pt-8">
-        {saved ? (
-          <Alert tone="info" title="Simulación">
-            No hemos guardado tus cambios. En la demo, tu perfil de ejemplo no cambia.
-          </Alert>
-        ) : null}
-        <div className="flex justify-end">
-          <Button type="submit" size="lg" disabled={pending}>
+          <ProfileSideRail
+            recommendation={recommendation}
+            visibility={visibility}
+            activity={activity}
+            unsaved={form !== initial}
+            onPreview={openPreview}
+          />
+        </div>
+
+        <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-card border border-line-subtle bg-surface-card p-4 shadow-card md:flex-row md:items-center md:justify-between">
+          <p role="status" className="text-sm text-fg-muted">
+            {saved ? 'Simulación: no hemos guardado tus cambios. En la demo, tu perfil de ejemplo no cambia.' : 'Guardar muestra una simulación en la demo.'}
+          </p>
+          <Button type="submit" size="lg" disabled={pending} className="self-start md:self-auto">
             {pending ? 'Guardando…' : 'Guardar cambios'}
           </Button>
         </div>
-      </footer>
-      <Dialog open={preview} onClose={() => setPreview(false)} width={740} title="Vista para empresas">
-        <div className="flex flex-col gap-5">
-          <p className="m-0 text-xs text-fg-muted">Así verían tu perfil las empresas, con los valores del formulario. No publica nada.</p>
-          <div className="flex flex-col gap-1">
-            <span className="font-heading text-[20px] font-[600] text-fg-heading">{form.displayName || 'Sin nombre'}</span>
-            {form.headline ? <span className="text-sm text-fg-body">{form.headline}</span> : null}
-            {form.location ? <span className="text-xs text-fg-muted">{form.location}</span> : null}
-          </div>
-          {form.about ? <p className="m-0 text-sm leading-[1.6] text-fg-body">{form.about}</p> : null}
-          {form.education.length > 0 ? (
-            <div className="flex flex-col gap-1">
-              <span className="text-xs font-[650] uppercase tracking-[0.04em] text-fg-muted">Formación</span>
-              {form.education.map((e) => (
-                <span key={e.id} className="text-sm text-fg-body">{[e.title, e.institution].filter(Boolean).join(', ')}</span>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      </Dialog>
-    </form>
+
+      </form>
+    {/* Fuera del formulario: sus botones no pueden enviarlo. */}
+    <Dialog
+      open={previewOpen}
+      onClose={closePreview}
+      title="Vista para empresas"
+      description={
+        visibility === 'private'
+          ? 'Mientras el perfil sea privado, las empresas solo ven que existe un perfil privado. Cámbialo en Ajustes para verlo como lo verían.'
+          : 'Así verían tu perfil con los datos de este formulario. Abrirla no publica nada.'
+      }
+      width={740}
+    >
+      <ProfileSummary form={form} visibility={visibility} credentials={credentials} />
+    </Dialog>
+    </>
   );
 }

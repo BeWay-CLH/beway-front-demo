@@ -9,23 +9,25 @@ Punto de entrada para cualquier persona o agente que vaya a tocar el frontend. L
 3. [ARCHITECTURE.md](ARCHITECTURE.md): cómo está montado el frontend y por qué.
 4. [ROADMAP.md](ROADMAP.md): bloques A–G, dependencias y tickets con criterios de aceptación. **Aquí eliges qué hacer.**
 5. [ROUTES.md](ROUTES.md): mapa de URLs, estado de cada una y redirecciones.
-6. Según el ticket: [SCREENS.md](SCREENS.md), [FRONTEND_MODELS.md](FRONTEND_MODELS.md), [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md).
+6. Según el ticket: [SCREENS.md](SCREENS.md), [FRONTEND_MODELS.md](FRONTEND_MODELS.md), [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md). Para conectar el backend: [BACKEND_INTEGRATION_PLAN.md](BACKEND_INTEGRATION_PLAN.md).
 7. Antes de decidir algo nuevo: [DECISIONS.md](DECISIONS.md) y [OPEN_ISSUES.md](OPEN_ISSUES.md).
 
 Referencia: [EXISTING_UI_AUDIT.md](EXISTING_UI_AUDIT.md) (estado del repo el 2026-10-22), [CHANGELOG.md](CHANGELOG.md)
 y [LEGAL_REQUESTS.md](LEGAL_REQUESTS.md) (textos y preguntas para legal).
 
-## Estado actual (2026-10-23)
+## Estado actual (2026-11-28)
 
 | Bloque | Estado |
 |---|---|
-| A · Shells, navegación, 404, cabecera única y barra de demo | **Hecho** (salvo A-07 y A-08, ver ROADMAP) |
+| A · Shells, navegación, 404, cabecera única y barra de demo | **Hecho** |
 | B · Auth, onboarding, perfil, settings | **Hecho en modo demo** (B-01…B-09; ver CHANGELOG) |
 | C · Catálogo y ficha de empresa | **Hecho en modo demo** (C-01…C-05; ver CHANGELOG) |
-| D · Dashboard Talent | **Hecho en modo demo** (D-01, 2026-10-23; ver CHANGELOG). Los módulos de encuestas y cursos llegan con E-09 |
+| D · Dashboard Talent | **Hecho en modo demo** (D-01, E-09). Rehecho en la fase 06 como "Mi panel" (próximo paso, tu semana, Score y eventos de ejemplo) |
 | E · Encuestas y cursos (**prioridad alta**) | **Hecho en modo demo** (E-01…E-09, 2026-10-23; ver CHANGELOG). Encuestas, cursos, credenciales y sus módulos en el inicio |
-| F · Admin mínimo | **Siguiente** (F-02, `/admin/companies`; F-05 y F-06 ya tienen modelos). Shell hecho; pantallas planificadas |
-| G · Oportunidades, retos, Company, comunidad | Solo en documentación |
+| F · Admin mínimo | **Hecho en modo demo** (F-01…F-06: dashboard, fichas, editor, revisiones, encuestas y cursos). `adminNav` con sus 11 ítems en `live` |
+| G · Oportunidades, retos, comunidad, mensajería, Admin G, Company | **Hecho en modo demo**: challenges y miniproyectos, oportunidades y candidatura, comunidad, mensajería y Admin G (usuarios, moderación, denuncias, reclamaciones, reportes, auditoría). **Company Portal hecho** (`/company/*`, cuenta Elena: ficha, encuestas, cursos, challenges, oportunidades, analítica, talento y embajadores) |
+| Corrección visual (fases 03–07) | Construidas en demo; estado por fase en [`docs/correcciones-visuales/PLAN.md`](../correcciones-visuales/PLAN.md) |
+| Integración con backend | **Siguiente.** Plan por módulos y fases: [BACKEND_INTEGRATION_PLAN.md](BACKEND_INTEGRATION_PLAN.md) |
 
 ## Cómo trabajar un ticket
 
@@ -71,6 +73,7 @@ Un ticket está terminado cuando:
 npm run dev          # http://localhost:3000
 npm run typecheck
 npm run build
+npm run smoke        # humo de rutas (servidor en http://localhost:3100)
 BEWAY_MOCK_ROLES=talent npm run dev   # /admin muestra "sin acceso"
 BEWAY_MOCK_ROLES=none npm run dev     # /talent y /admin piden iniciar sesión
 NEXT_PUBLIC_BEWAY_DEMO_BAR=off npm run dev   # sin la barra de demo
@@ -81,16 +84,25 @@ NEXT_PUBLIC_BEWAY_DEMO_BAR=off npm run dev   # sin la barra de demo
 | Cuenta | Espacios | Notas |
 |---|---|---|
 | Lucía Martín (`lucia-martin`) | Talent y Admin CLH | Perfil público, completo al 80 %. Entra por defecto con cualquier correo y contraseña. |
-| Marcos Gil (`marcos-gil`) | Talent | Perfil privado. Admin muestra "sin acceso". |
+| Marcos Gil (`marcos-gil`) | Talent | Perfil privado. Admin muestra "sin acceso". Bandeja de mensajes vacía a propósito. |
+| Elena Ruiz (`elena`) | Company Portal (Datalia) | Solo Empresa: `/company/*` es suyo y `/talent/dashboard` le da 404 (DEC-080). Solo ve lo de Datalia (DEC-077). Entra con "Entrar como Elena Ruiz (Datalia)" en `/login`. Analítica, embajadores, propuestas y candidaturas son ejemplo rotulado (DEC-079). |
 
 La sesión es una cookie de la demo (`bw_demo`), no un acceso real (DEC-023). Para cerrarla: Ajustes > Cerrar sesión.
 
 ## Presentar la demo
 
-La barra oscura superior ("DEMO · Público · Talent · Admin CLH") salta entre espacios desde cualquier página.
+La barra oscura superior ("DEMO · Público · Talent · Empresa · Admin CLH") salta entre espacios desde cualquier página.
 Recorrido sugerido: `/` → Empresas → Crear cuenta (muestra "Simulación") → Talent → Empresas → una ficha (pestañas,
-"Seguir") → Perfil ("Empresas que sigues") → Admin CLH → una URL inexistente (404 dentro del espacio) → tema oscuro con
+"Seguir") → Perfil ("Empresas que sigues") → Admin CLH → Empresa (entra como Elena en `/login`) → una URL inexistente (404 dentro del espacio) → tema oscuro con
 el botón de la luna.
+
+Fases 03–07 y bloques F y G (2026-11-28): las 17 marcas tienen ficha propia en `/companies/<slug>` (por ejemplo `instituto-bme`, `mcgraw-hill`,
+`garrigues`, `google`, `ibm`, `auren`); los bloques de catálogo sin datos salen como "Próximamente". **Lucía** ve la acreditación del curso de
+Visualización de datos; **Marcos** no ve ninguna acreditación y tiene la bandeja de mensajes vacía. Unirse a un challenge,
+guardar una oportunidad, enviar una candidatura, responder en la comunidad o enviar un mensaje dura lo que la pestaña y avisa "Simulación".
+Admin CLH (Lucía) llega por URL a `/admin/users`, `/admin/challenges`, `/admin/opportunities`, `/admin/community`, `/admin/claims` y
+`/admin/reports`, que ya están en el menú de Admin. Ocultar un reto no lo retira del catálogo público.
+**Elena** (Datalia) recorre `/company/dashboard`, edita la ficha y envía a revisión (simulado), crea una encuesta o un curso, ve las propuestas de sus challenges y el talento que sigue a Datalia.
 
 Con sesión, la navegación es siempre la de Talent, también en `/`, `/companies` y los perfiles (DEC-030). Para enseñar la
 web como la ve un visitante, cierra sesión (icono de salida de la cabecera). Fichas para probar estados: `vialink`
@@ -107,9 +119,9 @@ que no es para ella (Nexora); además dos credenciales. **Marcos** (interés en 
 demás como "No son para ti por ahora" y no tiene credenciales (estado vacío). Para probar el envío: responde `primer-paso-profesional`; al enviar
 (simulado) pasa a Completadas y desaparece de "Encuestas por responder" en el inicio mientras no cierres la pestaña. "Me interesa" en un curso
 también solo dura la sesión. Cursos: prueba `/talent/courses?format=online&status=open` y un curso cerrado (`logistica-y-ultima-milla`). `/programas`
-redirige a `/companies`.
+redirige a `/talent/challenges`.
 
-No hay lint de proyecto ni tests todavía (ver X-01 y X-02 en ROADMAP). Para pantallas de trabajo se usa el `lint` y el `inspect` del skill de estilo
+No hay lint de proyecto todavía (X-01 en ROADMAP). `npm run smoke` recorre las rutas de `scripts/smoke-routes.json` con Playwright (necesita el servidor en `localhost:3100` y `npx playwright install chromium`). Para pantallas de trabajo se usa el `lint` y el `inspect` del skill de estilo
 (ver [DESIGN.md](DESIGN.md)).
 
 ## Versión documental (graphify)

@@ -8,6 +8,8 @@ export const courseRecords: CourseDetailVM[] = [
   {
     id: 'crs-sql-analisis',
     slug: 'sql-para-analisis-de-datos',
+    companySlug: 'datalia',
+    cover: 'dark',
     title: 'SQL para análisis de datos',
     summary: 'Consulta, limpia y resume datos con SQL desde cero, con casos reales de empresa.',
     provider: 'Datalia',
@@ -38,6 +40,8 @@ export const courseRecords: CourseDetailVM[] = [
   {
     id: 'crs-movilidad-urbana',
     slug: 'movilidad-urbana-sostenible',
+    companySlug: 'metrovia',
+    cover: 'navy-600',
     title: 'Movilidad urbana sostenible',
     summary: 'Cómo se planifica el transporte de una ciudad y qué empleos hay detrás.',
     provider: 'Metrovía',
@@ -66,6 +70,8 @@ export const courseRecords: CourseDetailVM[] = [
   {
     id: 'crs-python-datos',
     slug: 'python-aplicado-a-datos',
+    companySlug: 'orbital',
+    cover: 'navy',
     title: 'Python aplicado a datos',
     summary: 'Automatiza el análisis de datos con Python y comparte resultados reproducibles.',
     provider: 'Orbital Labs',
@@ -96,6 +102,8 @@ export const courseRecords: CourseDetailVM[] = [
   {
     id: 'crs-entrevistas',
     slug: 'comunicacion-para-primeras-entrevistas',
+    companySlug: 'clh',
+    cover: 'navy-400',
     title: 'Comunicación para tus primeras entrevistas',
     summary: 'Prepara tu presentación y practica entrevistas reales con profesionales de empresa.',
     provider: 'CLH',
@@ -123,6 +131,8 @@ export const courseRecords: CourseDetailVM[] = [
   {
     id: 'crs-eficiencia-edificios',
     slug: 'eficiencia-energetica-en-edificios',
+    companySlug: 'nexora',
+    cover: 'dark',
     title: 'Eficiencia energética en edificios',
     summary: 'Mide el consumo de un edificio y propone mejoras que reduzcan su factura.',
     provider: 'Nexora',
@@ -151,6 +161,8 @@ export const courseRecords: CourseDetailVM[] = [
   {
     id: 'crs-logistica-ultima-milla',
     slug: 'logistica-y-ultima-milla',
+    companySlug: 'cargo-norte',
+    cover: 'navy-600',
     title: 'Logística y última milla',
     summary: 'Cómo llega un paquete desde el almacén hasta la puerta y dónde se pierde tiempo.',
     provider: 'Cargo Norte',
@@ -176,6 +188,8 @@ export const courseRecords: CourseDetailVM[] = [
   {
     id: 'crs-visualizacion-datos',
     slug: 'visualizacion-de-datos',
+    companySlug: 'orbital',
+    cover: 'navy-400',
     title: 'Visualización de datos',
     summary: 'Elige el gráfico adecuado y cuenta lo que dicen los datos sin confundir.',
     provider: 'Orbital Labs',

@@ -36,8 +36,36 @@ vigentes y no se reabren sin evidencia de conflicto real; aquí se registran las
 | DEC-027 | Títulos de app: 24 px en móvil y 32 px desde md | 2026-10-22 | Vigente |
 | DEC-028 | Progreso como dato, sin "Paso N de M" | 2026-10-22 | Vigente |
 | DEC-030 | La cabecera sigue a quien mira; grupo `(shared)` para pantallas con una sola URL | 2026-10-22 | Vigente · completa DEC-013 |
-| DEC-031 | Ficha de empresa en pestañas por módulo, con `?tab=` y fuentes aparte | 2026-10-22 | Vigente |
+| DEC-031 | Ficha de empresa en pestañas por módulo, con `?tab=` y fuentes aparte | 2026-10-22 | Vigente en las 10 fichas genéricas; sustituida en las 17 marcas por DEC-060 |
 | DEC-032 | Catálogo resuelto en servidor y seguimiento simulado por sesión | 2026-10-22 | Vigente hasta BE-008 y BE-025 |
+| DEC-046 | Progreso del aprendizaje solo con inscripción | 2026-11-28 | Vigente · hasta BE-026 |
+| DEC-047 | Evaluación bloqueada hasta completar todos los bloques | 2026-11-28 | Vigente · el servidor decidirá (BE-028) |
+| DEC-048 | Credenciales solo si existen en el servicio; nunca se emiten desde la UI | 2026-11-28 | Vigente |
+| DEC-049 | Challenges: unirse es explícito y el envío se llama "Simular entrega" | 2026-11-28 | Vigente · hasta BE-031 y BE-032 |
+| DEC-050 | Acceso: login sin atributo `name`, registro en un formulario y demo tras el alta simulada | 2026-11-28 | Vigente · hasta BE-042 y BE-044 |
+| DEC-051 | Encuestas: el filtro de la galería no cambia estados | 2026-11-28 | Vigente |
+| DEC-052 | Oportunidades guardadas solo en la sesión del navegador | 2026-11-28 | Vigente · hasta BE-038 |
+| DEC-053 | Candidatura simulada en la sesión | 2026-11-28 | Vigente · hasta BE-039 |
+| DEC-054 | Oportunidades recomendadas sin puntuación | 2026-11-28 | Vigente |
+| DEC-055 | Eyebrows y marca de agua conservados cuando la ficha los pide | 2026-11-28 | Vigente |
+| DEC-060 | Ficha de marca continua con anclas; sustituye a las pestañas de DEC-031 en las 17 marcas | 2026-11-28 | Vigente |
+| DEC-061 | Siete composiciones y paletas por marca como variables CSS desde datos | 2026-11-28 | Vigente · excepción a "sin literales" |
+| DEC-062 | Bloque de catálogo sin datos: "Próximamente" sin enlace | 2026-11-28 | Vigente |
+| DEC-066 | Respuestas y mensajes de la sesión solo en el navegador | 2026-11-28 | Vigente · hasta BE-052 y BE-055 |
+| DEC-067 | Mensajes: cada persona ve solo los suyos | 2026-11-28 | Vigente |
+| DEC-068 | Denuncias simuladas; no se denuncian las respuestas propias | 2026-11-28 | Vigente · hasta BE-053 |
+| DEC-069 | Próximo paso del panel según estado real, nunca según `sessionStorage` | 2026-11-28 | Vigente |
+| DEC-070 | Universidad, Especialidad e Idiomas en el perfil | 2026-11-28 | Vigente · duplicado por decidir |
+| DEC-071 | Vista para empresas como ventana que no publica nada | 2026-11-28 | Vigente |
+| DEC-072 | Editores de dominio reutilizables con prop de alcance (`scope`) | 2026-11-28 | Vigente |
+| DEC-073 | Validación compartida y escrituras simuladas en el backoffice | 2026-11-28 | Vigente · hasta BE-061 y BE-062 |
+| DEC-074 | Cuentas sin datos de contacto y autoprotección del admin | 2026-11-28 | Vigente |
+| DEC-075 | Moderación independiente de la publicación | 2026-11-28 | Vigente · hasta BE-064 |
+| DEC-076 | Denuncias anónimas para quien modera, motivo al rechazar y reportes rotulados | 2026-11-28 | Vigente |
+| DEC-077 | El representante se identifica por `Session.companyId`; 404 fuera de su empresa | 2026-11-28 | Vigente · hasta BE-003 |
+| DEC-078 | Doble comprobación de rol y empresa: en el layout y en cada acción | 2026-11-28 | Vigente |
+| DEC-079 | Analítica, embajadores, propuestas y candidaturas del portal son ejemplo rotulado | 2026-11-28 | Vigente · hasta BE-070…BE-073 |
+| DEC-080 | Talent y Company no se mezclan: Elena solo es Empresa | 2026-11-28 | Vigente |
 
 ---
 
@@ -347,12 +375,12 @@ controles locales con input nativo porque `Radio`, `Checkbox` y `Switch` del DS 
 **Consecuencias.** Al llegar BE-010…BE-015 se sustituyen los cuerpos de los servicios y desaparecen `demo-store.ts` y `survey-store.ts`. Las pantallas
 no cambian.
 
-### DEC-035 · `/programas` redirige a `/companies` (E-08)
+### DEC-035 · `/programas` redirige a `/companies` (E-08; hoy a `/talent/challenges`)
 
 **Contexto.** DEC-009 dejó `/programas` como legado: mezcla mentorías, retos y prácticas, no es un catálogo de cursos y su URL está en español.
 **Decisión.** `app/(public)/programas/page.tsx` redirige (307) a `/companies`, donde cada ficha ya tiene el módulo "Programas" (DEC-020), y se borra
-`ProgramasView.tsx`. El modelo `Program` de `data/mock.ts` se conserva solo porque el inicio de Admin cuenta con él (F-01).
-**Consecuencias.** Un enlace compartido sigue funcionando. Cuando existan retos y oportunidades (G), esa URL puede apuntar a ellos. Mentorías y
+`ProgramasView.tsx`. El modelo `Program` de `data/mock.ts` se conservó solo porque el inicio de Admin contaba con él (F-01); `data/mock.ts` ya no existe.
+**Consecuencias.** Un enlace compartido sigue funcionando. **Actualización 2026-11-28:** con los challenges construidos, `/programas` redirige a `/talent/challenges`. Mentorías y
 cursos siguen siendo dominios distintos (OI-010).
 
 ### DEC-036 · Cabecera plegable hasta `lg` y sellos de estado en frase
@@ -424,109 +452,278 @@ con solo dos logros y sin contenido que inventar.
 **Decisión.** `NavBar` pasa a dos filas con alturas por contexto (83 y 57 por defecto; 66 y 46 en directorio; 58 en ficha). La cuenta abre dos ventanas de 740 px con el `Dialog` del DS. La navegación de talento sigue el orden de la guía (`lib/routes.ts`). Se mantiene el menú plegable por debajo de lg/md (`DEC-036`) hasta la fase 02, donde la navegación móvil pasa a fila desplazable (ficha 07; cambia `DEC-007`).
 **Consecuencias.** Cambia `DEC-013` (altura única) y se completa `DEC-036`. Pendiente de confirmar la fila móvil en la fase 02.
 
-### DEC-046 · Seed de las 17 fichas: fuente en `data/seed/` y adaptador puro (Tarea 2)
+### DEC-066 · Respuestas y mensajes de la sesión solo en el navegador (bloque G)
+
+**Contexto.** Comunidad y mensajería necesitan que lo que escribe la persona aparezca en el hilo, pero la demo no tiene backend y ninguna escritura es real (DEC-006).
+**Decisión.** Las respuestas en un hilo de comunidad y los mensajes enviados se guardan en `sessionStorage`, por cuenta y conversación (`beway-demo-community-replies:<userId>:<topicId>` y `beway-demo-messages-sent:<userId>:<threadId>`). Se muestran junto a los del ejemplo y se pierden al cerrar la pestaña. Si el almacenamiento está bloqueado, lo enviado se ve igual hasta recargar. Las server actions devuelven siempre `Simulated`.
+**Consecuencias.** Nada llega a otra persona. Cuando existan BE-052 y BE-055, la lectura de la sesión se sustituye por la del backend; la UI no cambia.
+
+### DEC-067 · Mensajes: cada persona ve solo los suyos
+
+**Contexto.** La bandeja y el hilo de mensajes son privados. Un id de conversación ajeno no debe revelar que existe.
+**Decisión.** `getMessageThreads` y `getMessageThread` filtran por el `userId` de la sesión; cualquier otro id da 404 como si no existiera. Marcos Gil tiene la bandeja vacía a propósito, para probar ese estado. El frontend nunca filtra en cliente.
+**Consecuencias.** BE-054 y BE-055 exigen el mismo filtro en el backend. La página de mensajes no muestra cifras de otras personas.
+
+### DEC-068 · Denuncias simuladas; no se denuncian las respuestas propias
+
+**Contexto.** Denunciar es parte de la comunidad, pero no hay equipo de moderación en la demo (DEC-006).
+**Decisión.** Denunciar una conversación o una respuesta del ejemplo es una simulación: confirma la acción y no llega a ningún equipo. La acción exige que el objetivo exista en la conversación (si no, error). Las respuestas que escribe la persona en esta sesión no tienen botón de denuncia. En la misma visita, un contenido denunciado muestra "Denunciada (simulación)" y no se puede volver a denunciar.
+**Consecuencias.** BE-053 necesita flujo de moderación, validación del objetivo y la regla de denuncias repetidas. La UI cambia cuando exista el backend.
+
+---
+
+## Fases 03 a 07 y bloques F y G (2026-11-28)
+
+Registradas al cerrar los lotes de la demo. Los números DEC-056 a DEC-059 y DEC-063 a DEC-065 no se usan: algunas referencias a
+DEC-063…DEC-065 que había en el código no existían y se quitaron. DEC-077 a DEC-080 son del Company Portal (hecho en demo el 2026-11-28).
+
+### DEC-046 · Progreso del aprendizaje solo con inscripción (fase 04)
+
+**Contexto.** El progreso existe solo con inscripción en servidor; los bloques marcados en la sesión del navegador se suman en cliente.
+**Decisión.** Catálogo, detalle y aula muestran barra, porcentaje y estado únicamente si hay inscripción. Sin ella, la tarjeta solo ofrece "Explorar certificación".
+**Consecuencias.** Las pestañas En curso y Completadas solo se llenan con datos reales (de servidor o de sesión). BE-026 y BE-027.
+
+### DEC-047 · Evaluación bloqueada hasta completar todos los bloques (fase 04)
+
+**Contexto.** Ficha 15: no se permite acreditar por un mero cambio visual.
+**Decisión.** La evaluación solo se abre cuando todos los bloques están completados (servidor más sesión). Con progreso cero queda bloqueada.
+**Consecuencias.** En producción el estado completado y la regla se calculan en el servidor (BE-028); hoy lo calcula el cliente.
+
+### DEC-048 · Credenciales solo si existen en el servicio; nunca se emiten desde la UI (fase 04)
+
+**Contexto.** La acreditación es un logro ya emitido por un tercero (DEC-010, DEC-021).
+**Decisión.** El diálogo de acreditación aparece solo si `getCourseCredential` devuelve una credencial y el curso está completado: muestra emisor, fecha y estado "Emitida", sin validez académica. Si está completado sin credencial, se dice que todavía no está emitida. La etiqueta "Ejemplo" se muestra siempre porque todas las credenciales son de fixture.
+**Consecuencias.** En la demo Lucía ve la acreditación de Visualización de datos; Marcos y SQL no ven ninguna. Con credenciales reales hace falta un indicador de origen (BE-029).
+
+### DEC-049 · Challenges: unirse es explícito y el envío se llama "Simular entrega" (fase 05)
+
+**Contexto.** Fichas 17 y 20 y decisión D9 del plan.
+**Decisión.** Abrir una ficha nunca crea participación: "Unirme" y "Comenzar proyecto" son la única vía. El botón principal del formulario dice "Simular entrega" y la casilla advierte que no se envía a ninguna empresa. `ChallengeVM` lleva la empresa completa (`CompanyRefVM`), no `companySlug`. Con participación, "Continuar proyecto" enlaza a `#briefing` porque no existe vista de actividad.
+**Consecuencias.** BE-031 debe ser idempotente. Al conectar el envío real hay que cambiar ambos textos (BE-032).
+
+### DEC-050 · Acceso: login sin atributo `name`, registro en un formulario y demo tras el alta simulada (fase 07)
+
+**Contexto.** `signInAs` no valida credenciales: añadir `name` enviaría la contraseña al servidor sin uso. El alta actual no encaja con tres pasos en el mismo flujo (BE-044).
+**Decisión.** Los campos de correo y contraseña del login no llevan `name` (se incumple a propósito ese punto de la ficha 34). El registro es un único formulario (Cuenta); formación e intereses viven en `/talent/onboarding` y el panel del registro muestra los tres pasos como referencia. Tras el alta simulada se mantiene el botón que entra como Lucía, con aviso de Simulación (pendiente de producto, D11).
+**Consecuencias.** Con autenticación real (BE-042) hay que añadir `name` y revisar este punto. Si se retira el botón demo, el aviso queda.
+
+### DEC-051 · Encuestas: el filtro de la galería no cambia estados (fase 07)
+
+**Contexto.** Ficha 31 y tarea 07.5.
+**Decisión.** Buscador y empresa solo deciden qué tarjetas se ven. Disponibilidad, elegibilidad, borradores y completadas salen de los datos y de la sesión, nunca del filtro. "No son para ti por ahora" mantiene su tope de 3 cuando no hay empresa elegida.
+**Consecuencias.** BE-041 filtra en servidor sin alterar estados. No se crea "Mi progreso" mientras no exista su pantalla (DEC-004).
+
+### DEC-052 · Oportunidades guardadas solo en la sesión del navegador (fase 07)
+
+**Decisión.** Se guardan en `sessionStorage` por persona (`components/opportunity/opportunity-store.ts`) y nunca salen del navegador.
+**Consecuencias.** Se pierden al cerrar la pestaña. Se sustituye por BE-038.
+
+### DEC-053 · Candidatura simulada en la sesión (fase 07)
+
+**Decisión.** Enviar la candidatura llama a una acción que devuelve Simulación y marca la oportunidad como "Candidatura simulada" solo en esa sesión. El botón dice "Simular envío" y no se deshabilita: sin la casilla muestra el error junto a ella; la acción de servidor vuelve a validar motivación, portfolio y casilla. El borrador se guarda por persona y oportunidad y se borra al enviar. El stepper vive dentro de `ApplicationFlow.tsx`.
+**Consecuencias.** No llega a ninguna empresa. Contrato real en BE-039; el CV como entidad es BE-057.
+
+### DEC-054 · Oportunidades recomendadas sin puntuación (fase 07)
+
+**Decisión.** Se recomienda una oportunidad si coincide con una empresa que sigues o con una categoría de tus intereses; salen por orden de cierre, sin puntuación (decisión 11 del brief).
+**Consecuencias.** Simple y explicable. BE-037.
+
+### DEC-055 · Eyebrows y marca de agua conservados cuando la ficha los pide (fases 04, 05, 07)
+
+**Contexto.** La guía de craft del skill `impeccable` prohíbe los eyebrows y el número como marca de agua; las fichas 11, 16, 17, 27, 31, 34 y 35 los piden y `CLAUDE.md` admite mayúsculas en etiquetas.
+**Decisión.** Gana el brief del proyecto. Se mantienen APRENDE, PRACTICA, AVANZA; el eyebrow de challenges y la marca de agua 01; OPORTUNIDADES PROFESIONALES; ESCUCHAR PARA CONSTRUIR; BIENVENIDO, CREAR CUENTA, RECUPERAR ACCESO, POLÍTICA DE PRIVACIDAD y TÉRMINOS.
+**Consecuencias.** Quitarlos es un cambio de una línea por pantalla. El número de la marca de agua es la posición en la lista filtrada, no un identificador.
+
+### DEC-060 · Ficha de marca continua con anclas (fase 03)
+
+**Contexto.** Tarea 03.3 y ficha 10: el menú local sigue un orden propio distinto del orden real de bloques.
+**Decisión.** Las 17 fichas de marca no usan pestañas: una ficha continua con anclas (`#summary`, `#courses`, …) y `scroll-margin-top`; el menú local sigue su orden y el contenido, el orden real. Cambia DEC-031 en esas fichas; las 10 genéricas siguen con sus módulos. `CompanyTabs.tsx` se elimina.
+**Consecuencias.** `?tab=` solo aplica a las fichas genéricas.
+
+### DEC-061 · Siete composiciones y paletas por marca como variables CSS desde datos (fase 03)
+
+**Contexto.** El anexo del PDF (pp. 79-89) pide 17 variantes con fondos y CTA propios.
+**Decisión.** Cada marca tiene una de siete composiciones (`full`, `mark-right`, `strip`, `field-mark`, `tilted-card`, `plate`, `color-block`) y su paleta base/cta/texto, pasada como variables CSS dentro de la ficha. Es excepción explícita a "sin literales" de `CLAUDE.md`: los hex viven solo en `data/fixtures/brands.ts`, nunca en componentes, y no se añaden tokens al DS. Sin sombras desplazadas, halos ni gradientes multicolor. La composición es `BrandCover`, componente de la ficha, no un Hero del DS.
+**Consecuencias.** Si el DS adopta paletas por marca como tokens, estas variables se sustituyen. Pendiente de registrar la excepción en `DS_CAMBIOS.md`. BE-009.
+
+### DEC-062 · Bloque de catálogo sin datos: "Próximamente" sin enlace (fase 03)
+
+**Decisión.** Un bloque sin registros para esa empresa se muestra "Próximamente" sin enlace; con registros, enlaza a su catálogo filtrado (`?company=<slug>`). Ecommerce y tiendas de terceros no tienen compra ni pago. Nunca se inventa contenido.
+**Consecuencias.** Hoy todos los bloques de marca son "Próximamente" porque no hay registros reales; la ficha no tiene CTA principal hasta que haya algún catálogo con datos (BE-008).
+
+### DEC-069 · Próximo paso del panel según estado real (fase 06)
+
+**Contexto.** El panel no puede sugerir progreso guardado solo en el navegador.
+**Decisión.** El bloque navy muestra un curso con bloques hechos en servidor ("Continuar al aula"); si no hay, el siguiente apartado del perfil; con el perfil completo, "Explorar cursos". "Tu semana" lista plazos reales (encuestas que cierran y cursos que empiezan), sin algoritmo.
+**Consecuencias.** Se eliminan "Qué falta en tu perfil" y "Accesos rápidos" del panel anterior. El bloque nunca depende de `sessionStorage`.
+
+### DEC-070 · Universidad, Especialidad e Idiomas en el perfil (fase 06)
+
+**Decisión.** La Universidad de la identidad se mapea a `education[0].institution`. Especialidad e Idiomas son campos opcionales nuevos de `ProfileFormVM`, solo en demo (BE-057). Formación conserva la lista completa con Carrera y Universidad por entrada.
+**Consecuencias.** Universidad aparece dos veces en la misma pantalla con el mismo dato. Pendiente de producto: quitar una.
+
+### DEC-071 · Vista para empresas como ventana que no publica nada (fase 06)
+
+**Contexto.** La ficha 26 exige que la vista no publique y respete la visibilidad.
+**Decisión.** "Vista para empresas" y "Previsualizar perfil" abren la misma ventana `Dialog` de 740 px con `ProfileSummary`, alimentada por los valores del formulario (también los no guardados). Si el perfil es privado, lo indica. El foco vuelve al botón que la abrió. No se usa `PublicProfileView` con `isOwner`.
+**Consecuencias.** Solo muestra información pública del formulario, sin "Solo tú ves esto" ni empresas seguidas.
+
+### DEC-072 · Editores de dominio reutilizables con prop de alcance (bloque F)
+
+**Contexto.** DEC-016 pide que el editor sirva también al Company Portal.
+**Decisión.** Los editores viven en `components/survey/editor` y `components/course/editor` y reciben `scope: {kind:'admin', …}` o `{kind:'company', …}`. Admin elige empresa; company queda fijada. Las acciones llegan por props desde cada página: el editor no decide quién escribe. La vista previa de encuesta usa `QuestionField` de Talent, solo lectura con `inert`.
+**Consecuencias.** El Company Portal pasa su scope y sus acciones sin copiar.
+
+### DEC-073 · Validación compartida y escrituras simuladas en el backoffice (bloque F)
+
+**Decisión.** `surveyErrors` y `courseErrors` viven en los modelos: el editor marca campos con ellos y la acción de servidor los repite como frontera. Las escrituras devuelven Simulación y los borradores nuevos solo existen en fixtures. Con respuestas, las preguntas quedan bloqueadas en la UI. La credencial asociada es el indicador `grantsCredential` (DEC-010). El enlace de inscripción solo admite https.
+**Consecuencias.** Al conectar BE-061 y BE-062 las funciones se mantienen como espejo de la regla de servidor; el bloqueo por respuestas debe reforzarse en el backend (`locked`).
+
+### DEC-074 · Cuentas sin datos de contacto y autoprotección del admin (bloque G)
+
+**Decisión.** La vista de usuarios no lleva correo ni teléfono, ni en el listado ni en el detalle. Ninguna cuenta puede suspenderse ni quitarse el rol admin a sí misma: la UI lo desactiva y el servidor lo repite (`self-action`).
+**Consecuencias.** BE-063 devuelve el mismo DTO sin contacto y aplica la misma regla.
+
+### DEC-075 · Moderación independiente de la publicación (bloque G)
+
+**Decisión.** Cada reto y oportunidad tiene dos estados: publicación (de la convocatoria) y moderación (`approved`, `in-review`, `hidden`). Admin solo cambia la moderación; el botón muestra la acción siguiente (Ocultar o Aprobar). Todo es simulación.
+**Consecuencias.** Los catálogos públicos deben filtrar por moderación cuando exista BE-064; hasta entonces ocultar no retira nada.
+
+### DEC-076 · Denuncias anónimas para quien modera, motivo al rechazar y reportes rotulados (bloque G)
+
+**Decisión.** La cola de denuncias no muestra quién denunció. Rechazar una reclamación exige motivo escrito; aprobar no. Los reportes son solo agregados y se rotulan "Ejemplo" en cada tabla y título.
+**Consecuencias.** BE-065 y BE-066 guardan el denunciante y el motivo fuera de la vista de moderación. BE-067 no expone datos de personas concretas.
+
+### DEC-077 · El representante se identifica por `Session.companyId` (bloque G)
+
+**Decisión.** Quien tiene el rol `company` lleva en la sesión el id de su empresa (`Session.companyId`; `lib/company-session.ts → requireCompanyId`). Cada servicio de `lib/services/company-portal.ts` recibe ese id y solo devuelve lo de esa empresa; un recurso de otra empresa da 404 (no "sin acceso"), para no revelar que existe.
+**Consecuencias.** BE-068…BE-073 reciben la empresa del token, nunca de la URL ni del cuerpo (BE-003).
+
+### DEC-078 · Doble comprobación de rol y empresa (bloque G)
+
+**Decisión.** `app/company/layout.tsx` comprueba el rol y la empresa asignada (si faltan, `PageState forbidden`), y cada página y cada acción (`lib/actions/company-portal.ts`) lo repiten. Ocultar el menú o confiar en el layout no basta.
+**Consecuencias.** El servidor real repite la comprobación en cada operación.
+
+### DEC-079 · Analítica, embajadores, propuestas y candidaturas son ejemplo rotulado (bloque G)
+
+**Decisión.** Lo que aún no tiene origen real (`data/fixtures/company-portal.ts`: analítica, embajadores, propuestas recibidas y candidaturas) se muestra rotulado "ejemplo" en pantalla. Las candidaturas solo muestran a quien consintió compartir su perfil y cuentan las demás sin datos (`hiddenWithoutConsent`).
+**Consecuencias.** Se quitan los rótulos al llegar BE-070…BE-073; la analítica sigue siendo agregada.
+
+### DEC-080 · Talent y Company no se mezclan (bloque G)
+
+**Decisión.** Una cuenta de empresa no tiene espacio Talent: Elena solo tiene el rol `company` y `/talent/dashboard` le da 404. El menú personal le ofrece "Mi panel" hacia `/company/dashboard`. Su "Talento" son perfiles públicos que siguen a la empresa (BE-072), no su propia actividad.
+**Consecuencias.** Quien represente a una empresa y además busque trabajo necesita dos cuentas, o un cambio de espacio a decidir con producto.
+
+
+---
+
+## Decisiones de `main` con numeración en colisión (2026-11-28)
+
+Al fusionar `main` en `demo/frontend-completo` se conservaron las versiones de esta rama (fases 03-07, challenges, oportunidades, fichas). `main` tenía decisiones propias con los mismos números DEC-046 a DEC-063. Aquí se conservan **tal cual**, con el prefijo `main:`; dentro de este bloque, DEC-0xx se refiere a la numeración de `main`. El seed de las 17 fichas (`data/seed/`, `lib/seed/`, `docs/frontend/SEED_EMPRESAS.md`, `npm run seed:check`) entró en el repo pero **las fichas de esta rama no lo usan todavía** (ver PENDIENTES).
+
+### main: DEC-046 · Seed de las 17 fichas: fuente en `data/seed/` y adaptador puro (Tarea 2)
 
 **Contexto.** El paquete de la Tarea 2 trae 17 empresas que no existen en el repo (el fixture tiene 11 fichas de ejemplo, de las que 10 están publicadas). No hay base de datos ni API: los datos son fixtures tipados. El paquete no es parte del código y no debe leerse desde `docs/`.
 **Decisión.** `data/seed/companies.content.v2.json` es una copia íntegra del JSON consolidado del paquete (SHA-256 igual al original). `lib/seed/companies-adapter.ts` lo convierte en `CompanyRecord` con una función pura, sin efectos. `lib/seed/companies.ts` lo carga una vez. `lib/services/companies.ts` sigue siendo la única puerta a los datos. Ver [SEED_EMPRESAS.md](SEED_EMPRESAS.md).
 **Consecuencias.** Actualizar el paquete es reemplazar el JSON y correr `npm run seed:check`. Los tipos de ficha son aditivos (`CompanyPackageVM`, opcional en `CompanyRecord`); las fichas de ejemplo no cambian.
 
-### DEC-047 · Seeding idempotente sin base de datos
+### main: DEC-047 · Seeding idempotente sin base de datos
 
 **Contexto.** El prompt exige no duplicar empresas al ejecutar el seed dos veces. Aquí no hay almacén que upsert.
 **Decisión.** El seed es una función determinista. La fusión con los fixtures es por `slug` e `id`: gana el primero y las repeticiones se descartan y se cuentan. `npm run seed:check` (script `scripts/check-company-seed.mjs`) comprueba conteos, slugs únicos, idempotencia (dos ejecuciones iguales) y que repetir la fusión deja 17 empresas. La clave estable es `cmp-<slug>`.
 **Consecuencias.** Con un backend real, el upsert se hace por `cmp-<slug>` (BE-026). El check no toca datos ni escribe ficheros.
 
-### DEC-048 · Las fichas de ejemplo se conservan
+### main: DEC-048 · Las fichas de ejemplo se conservan
 
 **Contexto.** El fixture tiene 11 fichas de ejemplo que usan el resto de la demo (seguimientos, encuestas, dashboard).
 **Decisión.** Ninguna se borra ni se modifica. Las 17 nuevas se suman. El catálogo queda con 27 empresas publicadas (10 de ejemplo y 17 del paquete).
 **Consecuencias.** `homeStats` (86 empresas) sigue siendo cifra estática y no se recalcula. Los slugs de las 17 no chocan con ninguno de ejemplo (lo comprueba el check).
 
-### DEC-049 · Categoría del catálogo derivada del sector
+### main: DEC-049 · Categoría del catálogo derivada del sector
 
 **Contexto.** El paquete trae `sector` en texto libre ("Educación jurídica y negocios") pero no categoría. El catálogo filtra por categoría y los intereses del perfil usan las de ejemplo.
 **Decisión.** Tabla explícita en el adaptador: Finanzas, Educación, Tecnología, Consultoría, Consumo, Medios y Seguros, con icono Lucide. El sector completo pasa a la ficha como "Sector".
 **Consecuencias.** Las categorías nuevas aparecen como filtros en `/companies`. `interestOptions` no cambia: los perfiles siguen eligiendo las cinco de siempre.
 
-### DEC-050 · Sin imágenes remotas ni descargas
+### main: DEC-050 · Sin imágenes remotas ni descargas
 
 **Contexto.** Los logotipos, portadas y fotos del paquete son URLs de un prototipo en GitHub Pages. DEC-043 exige placeholders `TODO(seed)` hasta confirmar el origen oficial, y el prompt prohíbe importar fotos sin permiso.
 **Decisión.** La ficha muestra la inicial sobre el color base y el degradado de marca, como las fichas de ejemplo. Ninguna imagen se descarga ni se enlaza. Los programas en PDF/TXT del prototipo tampoco se exponen. **Excepción pedida por el prompt:** el CSV del caso de Netflix se enlaza como "Descargar los datos del caso (CSV ficticio)"; sigue alojado en el prototipo (OI-025).
 **Consecuencias.** Las 17 fichas se ven con inicial y degradado hasta que haya logotipos confirmados. El check cuenta exactamente un enlace a `github.io` en las fichas.
 
-### DEC-051 · Embajadores CLH: sin nombres hasta tener autorización
+### main: DEC-051 · Embajadores CLH: sin nombres hasta tener autorización
 
 **Contexto.** Las 85 apariciones de embajadores (5 por empresa) tienen `authorization: null` y la relación dice "propuesta/ejemplo en la demo, no personal de la empresa". La DoD exige que ningún dato privado aparezca en pantallas públicas. Y el nombre llega al cliente en la carga de la página, aunque no se pinte.
 **Decisión.** Solo entra al modelo el perfil con autorización (`AmbassadorVM`). Los demás se cuentan (`ambassadorsPending`) y la pestaña dice cuántos hay y que se publicarán con la autorización. Los nombres no salen del servidor. El render del perfil existe y se activa cuando `authorization` tenga valor. Ninguna foto se importa (`imageUrl`).
 **Consecuencias.** La pestaña "Embajadores" aparece en las 17 fichas con un aviso, sin nombres. Cuando se defina el formato de `authorization` hay que revisar `toAmbassador` (OI-026, LQ-11). **Superada en parte por DEC-059** (2026-11-06): los nombres ya se muestran.
 
-### DEC-052 · Estados sin falsas convocatorias
+### main: DEC-052 · Estados sin falsas convocatorias
 
 **Contexto.** El paquete mezcla propuestas BEWAY (19 formaciones, 17 retos, 43 miniproyectos), catálogos externos publicados, concursos oficiales externos e históricos. Ningún dato confirma convocatorias abiertas, inscripciones ni certificaciones verificadas.
 **Decisión.** `beway_proposal` se llama "Propuesta BeWay" y no es una oferta de la empresa. `external_published` es "Catálogo externo" e `external_official` es "Iniciativa oficial externa", sin implicar convenio. Todas las formaciones llevan "Certificación no verificada" (`certificateVerified: false`). Ningún reto tiene `applicationUrl`, así que no hay botón de inscripción. Un reto cerrado o histórico muestra su estado "Cerrado" y, si existe, su enlace oficial informativo. Solo `officialReferenceUrl` aparece como "Ver la convocatoria oficial". La pestaña de cada tipo lleva una nota fija.
 **Consecuencias.** Si la fuente confirma una inscripción, habrá que añadir un CTA con su condición (DEC-052 se reabre). `seed:check` falla si el paquete trae `enrollUrl` o `applicationUrl`.
 
-### DEC-053 · Becas con la fecha de la fuente
+### main: DEC-053 · Becas con la fecha de la fuente
 
 **Contexto.** Las becas de Santander son del 21 de octubre de 2026 (`sourceAsOf`). Hoy es 6 de noviembre y el paquete indica "revalidar antes de publicar".
 **Decisión.** Se muestra el estado tal como lo dio la fuente, con su fecha y "Cerrada según la fuente", "Consultar el plazo en la convocatoria" o "Abierta según la fuente; comprobar hoy". Nunca se dice "abierta" a secas. El importe y la bonificación ReBeca salen con su calificador ("hasta", "€ brutos").
 **Consecuencias.** La tabla de becas lleva la fecha de la fuente en su pie. Revalidar antes de publicar (OI-027).
 
-### DEC-054 · Pestañas del paquete en la ficha
+### main: DEC-054 · Pestañas del paquete en la ficha
 
 **Contexto.** La ficha tenía los módulos Resumen, Cultura, Programas, Vacantes, Sedes y Fuentes (DEC-020). El paquete trae formación, retos, miniproyectos, embajadores, recursos, becas, grados y másteres y marcas.
 **Decisión.** Cada colección es una pestaña que solo aparece si tiene datos (igual que los módulos vacíos). Usan los patrones de la ficha y del DS (`Badge`, `Tag`, `Table`, `Button`, `Card`, `EmptyState`). Sin componentes nuevos en el DS ni cambios de estilo. El titular de la fuente (`sectionHeadings`) es el encabezado de cada pestaña. La cabecera (`heroActions`) lleva a su pestaña.
 **Consecuencias.** Hasta 7 pestañas por ficha (Resumen, hasta cinco del paquete y Fuentes), con desplazamiento horizontal como ya tenía la barra. Ver [SEED_EMPRESAS.md](SEED_EMPRESAS.md).
 
-### DEC-055 · Recursos de marca fuera de "Recursos"
+### main: DEC-055 · Recursos de marca fuera de "Recursos"
 
 **Contexto.** En L'Oréal, sus 12 marcas se repiten como 12 recursos (`state: brand`).
 **Decisión.** La pestaña Recursos no los muestra; aparecen en Marcas. El dato sigue en `data/seed/`, sin borrar nada.
 **Consecuencias.** Recursos de L'Oréal: 0 en la pestaña. El check lo cuenta así.
 
-### DEC-056 · Destino de los CTA de la cabecera
+### main: DEC-056 · Destino de los CTA de la cabecera
 
 **Contexto.** `heroActions` apunta a una sección de la fuente (`learning`, `challenges`, `resources`, `scholarships`).
 **Decisión.** Cada CTA lleva a su pestaña, y solo si existe. Excepción documentada: en Garrigues, "Ver grados y másteres" apunta a `resources` en la fuente y el adaptador lo lleva a "Grados y másteres". Es una corrección de destino, no de contenido.
 **Consecuencias.** Un CTA cuyo destino no existe no se muestra.
 
-### DEC-057 · Cifras de la tarjeta del catálogo
+### main: DEC-057 · Cifras de la tarjeta del catálogo
 
 **Contexto.** La tarjeta del catálogo tiene cinco cifras (guía de correcciones, ficha 04). Retos y oportunidades salían de `stats`, que el paquete no trae.
 **Decisión.** Miniproyectos cuenta los del paquete (las de ejemplo siguen en "—"). Retos y oportunidades se muestran como "—": el paquete no indica convocatorias abiertas, así que un número en esa cifra sería falso. Certificaciones y encuestas siguen su fórmula de siempre, que da 0 para las 17.
 **Consecuencias.** Las tarjetas nuevas tienen dos cifras de "—". Cuando haya convocatorias vigentes, `metricsFor` cambia por su fuente.
 
-### DEC-058 · Avisos visibles y notas de revisión del paquete
+### main: DEC-058 · Avisos visibles y notas de revisión del paquete
 
 **Contexto.** Cada ficha trae `metadata.importantNotices`. Son notas para el equipo ("no crear un proyecto separado", "revalidar antes de publicar", "no incluir contratación de alcohol en BEWAY"). Algunas se contradicen con la copia pública (la demo y el prototipo). Otras son avisos útiles, pero ya están cubiertos por los campos estructurados (certificación no verificada, presupuesto no es premio, iniciativa oficial externa, cerrado).
 **Decisión.** No se muestran tal cual. La ficha muestra un aviso fijo "Datos a confirmar" con la fecha de revisión y la lista `requiresLiveReview` (convocatorias activas, plazos, precios, certificaciones, licencias de imágenes). Las notas se quedan en `data/seed/` para la revisión editorial de Admin (F) (OI-027).
 **Consecuencias.** Hay que redactar en español público los avisos que el equipo considere imprescindibles antes de publicar.
 
-### DEC-059 · Embajadores CLH con nombre y etiqueta de autorización pendiente (supera en parte DEC-051)
+### main: DEC-059 · Embajadores CLH con nombre y etiqueta de autorización pendiente (supera en parte DEC-051)
 
 **Contexto.** DEC-051 ocultaba los nombres de los 85 embajadores hasta tener autorización. El responsable de producto decidió mostrarlos (2026-11-06). Ningún embajador tiene `authorization` registrada en el paquete.
 **Decisión.** La pestaña Embajadores lista a todas las personas con nombre, organización y país. Cada una sin autorización lleva la etiqueta «Pendiente de autorización». No se importa ninguna foto (`imageUrl` sigue fuera, DEC-050). La cifra de pendientes sale del modelo: `ambassadorsPending` se elimina y `AmbassadorVM` gana `authorized`.
 **Consecuencias.** Los nombres de personas reales (o de ejemplo del prototipo) salen en la página y en su HTML, sin consentimiento registrado. Antes de publicar en producción hay que resolver el consentimiento (LQ-11, OI-026). Para volver a ocultarlos basta con filtrar en `toCollections` (`companies-adapter.ts`).
 
-### DEC-060 · Las 17 fichas de fase 03 se alimentan con el paquete
+### main: DEC-060 · Las 17 fichas de fase 03 se alimentan con el paquete
 
 **Contexto.** En `origin/main` la fase 03 ya tiene 17 fichas corporativas (`data/fixtures/brands.ts` y `components/brand/BrandPage.tsx`): las mismas empresas, con las composiciones de la guía (arquetipo, colores, altura, fuentes y orden de bloques). Sus textos y cifras son de ejemplo y se sirven por `/companies/<slug>` antes que la ficha genérica. Con dos fuentes para las mismas 17 empresas, el paquete no se veía y Garrigues aparecía dos veces.
 **Decisión.** La composición de `brands.ts` queda solo como diseño. Los datos de cada ficha salen del paquete (`data/seed/`, DEC-046) y `BrandPage` pinta cada bloque con ellos. Se eliminan `brandCompanyRecords` y las cifras a cero de fase 03; `data/fixtures/companies.ts` vuelve a tener solo las 11 fichas de ejemplo. La cabecera dice "Ficha de empresa · {sector}" en lugar de "Ficha de ejemplo".
 **Consecuencias.** Cambian los datos y el contenido de cada bloque. No cambian el arquetipo, los colores, las alturas, las fuentes ni el orden de bloques. DEC-046 deja de crear registros separados para estas 17.
 
-### DEC-061 · Slug y nombre de las 17 fichas
+### main: DEC-061 · Slug y nombre de las 17 fichas
 
 **Contexto.** El prompt pide no reemplazar slugs consolidados, y fase 03 usa `garrigues` (no `centro-garrigues`). Retos, oportunidades y cursos buscan la marca por nombre (`brandBySlug(...).name`, `brands.find(b => b.name === course.provider)`). La guía escribe "McKinsey & Company", "SILBON", "HEINEKEN" y "L'Oréal".
 **Decisión.** El slug del repo es `garrigues` (id `cmp-garrigues`), y `CentroGarriguesxBeway` se asocia a él. Para McKinsey, Silbon, Heineken y L'Oréal se muestra el nombre de la guía (`name` en `PACKAGE_COMPANIES`). El resto de nombres es el del paquete.
 **Consecuencias.** `/companies/centro-garrigues` deja de existir (404) y la ficha vive en `/companies/garrigues`. `seed:check` falla si el nombre de una composición no coincide con el de su registro.
 
-### DEC-062 · Bloques de la ficha alimentados por el paquete
+### main: DEC-062 · Bloques de la ficha alimentados por el paquete
 
 **Contexto.** Las composiciones de fase 03 tienen bloques con los nombres de la guía (Certificaciones, Challenges, Miniproyectos...). No hay bloque para recursos ni para los grados de Garrigues.
 **Decisión.** Mapa de bloques: `sobre` ← resumen (texto, datos y web); `curso` ← formación, renombrado "Formación" porque el paquete no trae certificaciones verificadas; `challenges` y `brandstorm` ← retos; `miniproyectos` ← miniproyectos; `embajadores` ← embajadores (DEC-059); `becas` ← becas (Santander); `grados` ← programas académicos (bloque nuevo, en lugar de `ecommerce` en Garrigues); `marcas` ← marcas (L'Oréal); `herramientas`, `servicios`, `ecosistema` y `tienda` ← recursos de la empresa. Si la composición no tiene ninguno de esos cuatro, se añade `recursos` (Instituto BME, McGraw Hill, Garrigues, IBM, Santander y Netflix).
 **Consecuencias.** Cada recurso aparece una sola vez por página. Las 40 herramientas de Google se agrupan por categoría en `herramientas`.
 
-### DEC-063 · Bloques sin datos y menú local
+### main: DEC-063 · Bloques sin datos y menú local
 
 **Contexto.** Ecommerce y cierre no tienen datos en el paquete. Oportunidades y encuestas tampoco, aunque sí existen en Beway. Algunos menús de fase 03 apuntaban a anclas que no existen (`ecosistema` en IBM).
 **Decisión.** Ecommerce y cierre muestran "Próximamente." sin enlace, como pide la guía. Oportunidades y encuestas siguen enlazando a su sección de Beway. El menú local solo lista bloques que existen en la composición.
